@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroElectrodyn — Neuro-Electrodynamic &amp; Cognitive Observatory</title>
+  <meta name="description" content="NeuroElectrodyn: Interactive 3D translucent brain observatory exploring the 47-Second Attention Trap, Earth electrodynamic Schumann resonance induction, and NeuroSonics microtubule cavitation by Rushil Jilla - Independent Researcher." />
+  <link rel="canonical" href="https://neuroelectrodyn-neuro-electrodynami.vercel.app/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NeuroElectrodyn" />
+  <meta property="og:title" content="NeuroElectrodyn — Neuro-Electrodynamic &amp; Cognitive Observatory" />
+  <meta property="og:description" content="Interactive 3D anatomical brain observatory unifying the 47-Second Trap, Earth Electrodynamic Induction, and NeuroSonics by Rushil Jilla - Independent Researcher." />
+  <meta property="og:url" content="https://neuroelectrodyn-neuro-electrodynami.vercel.app/" />
+  <meta property="og:image" content="./favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-alabaster: #FAF8F5;
+      --surface-card: rgba(255, 253, 250, 0.88);
+      --surface-elevated: rgba(255, 255, 255, 0.96);
+      --ink-obsidian: #151413;
+      --ink-muted: #5C5852;
+      --hairline: rgba(21, 20, 19, 0.12);
+      --accent-rose: #C85A72;
+      --accent-crimson: #D9381E;
+      --accent-cobalt: #2563EB;
+      --accent-gold: #B47B14;
+      --font-editorial: 'Libre Baskerville', 'Times New Roman', Times, Georgia, serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-editorial);
+      background-color: var(--bg-alabaster);
+      color: var(--ink-obsidian);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-editorial);
+      background: radial-gradient(circle at 68% 42%, #FFF5F7 0%, #FAF8F5 48%, #EFECE6 100%);
+      color: var(--ink-obsidian);
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: var(--font-editorial);
+    }
+
+    .font-ui-clean {
+      font-family: var(--font-ui);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fixed 3D Viewport Canvas Layer */
+    #observatory-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: auto;
+    }
+
+    #observatory-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #observatory-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle Studio Vignette & Radial Depth */
+    .studio-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 65% 46%, transparent 45%, rgba(21, 20, 19, 0.06) 100%);
+    }
+
+    /* Floating Spatial Hover Tooltip */
+    #spatial-hover-tag {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-50%, -135%);
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      background: rgba(21, 20, 19, 0.9);
+      color: #FAF8F5;
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(21, 20, 19, 0.18);
+    }
+
+    /* Glassmorphic Alabaster Panels */
+    .alabaster-panel {
+      background: var(--surface-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(21, 20, 19, 0.07), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    }
+
+    .restore-pill {
+      background: rgba(21, 20, 19, 0.9);
+      color: #FAF8F5;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(21, 20, 19, 0.22);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .restore-pill:hover {
+      transform: translateY(-1px);
+      background: #000000;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].obs-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(21, 20, 19, 0.12);
+      outline: none;
+    }
+
+    input[type="range"].obs-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ink-obsidian);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(21, 20, 19, 0.28);
+      cursor: pointer;
+    }
+
+    input[type="range"].obs-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ink-obsidian);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(21, 20, 19, 0.28);
+      cursor: pointer;
+    }
+
+    /* Scroll Chapter Sections */
+    .scroll-track {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .chapter-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 5.5rem 1.25rem 3.5rem 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .chapter-section {
+        padding: 5.5rem 2.5rem 3.5rem 2.5rem;
+      }
+    }
+
+    .interactive-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 430px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* Full Brain Mode hides non-essential overlays smoothly */
+    body.full-brain-mode .chapter-section,
+    body.full-brain-mode #telemetry-dock-wrap,
+    body.full-brain-mode #narrative-restore-wrap {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Toast / Inline Notification Banner (no alert/confirm) */
+    #obs-toast {
+      position: fixed;
+      top: 4.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #obs-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Top Observatory Header -->
+  <header class="fixed top-0 left-0 right-0 z-30 px-4 md:px-7 py-3 flex items-center justify-between gap-3 pointer-events-none">
+    <div class="alabaster-panel pointer-events-auto px-3.5 py-2 flex items-center gap-3 rounded-full">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#C85A72] animate-pulse"></span>
+      <div class="leading-tight">
+        <div class="text-xs md:text-sm font-semibold tracking-tight text-[#151413]">
+          Neuro-Electrodynamic &amp; Cognitive Observatory
+        </div>
+        <div class="text-[10px] md:text-[11px] text-[#5C5852] font-mono-tech">
+          Rushil Jilla - Independent Researcher
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter Navigation Pills & Full Brain View Toggle -->
+    <div class="flex items-center gap-1.5 md:gap-2 pointer-events-auto">
+      <nav aria-label="Chapters" class="hidden lg:flex items-center alabaster-panel p-1 rounded-full">
+        <button data-goto-chapter="0" class="chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#151413] text-white">
+          01 Anatomy
+        </button>
+        <button data-goto-chapter="1" class="chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition text-[#5C5852] hover:text-[#151413]">
+          02 47s Trap
+        </button>
+        <button data-goto-chapter="2" class="chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition text-[#5C5852] hover:text-[#151413]">
+          03 Earth Field
+        </button>
+        <button data-goto-chapter="3" class="chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition text-[#5C5852] hover:text-[#151413]">
+          04 NeuroSonics
+        </button>
+        <a href="#research-monographs" class="px-3 py-1.5 rounded-full text-xs font-medium transition text-[#C85A72] hover:text-[#151413]">
+          05 Papers
+        </a>
+      </nav>
+
+      <button id="full-brain-toggle" title="Toggle Full Brain View (H)" class="alabaster-panel px-3.5 py-2 rounded-full text-xs font-medium text-[#151413] hover:bg-white transition flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span id="full-brain-label">Full Brain</span>
+        <span class="hidden sm:inline font-mono-tech text-[10px] text-[#5C5852] ml-0.5">[H]</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inline Status Toast -->
+  <div id="obs-toast" class="restore-pill px-4 py-2 text-xs font-mono-tech"></div>
+
+  <!-- Spatial Hover Callout -->
+  <div id="spatial-hover-tag"></div>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="observatory-canvas-wrap">
+    <canvas id="observatory-canvas"></canvas>
+  </div>
+  <div class="studio-vignette"></div>
+
+  <!-- Scrollytelling Narrative Track (Left Column on Desktop) -->
+  <main class="scroll-track" id="narrative-panels-container">
+    <!-- Chapter 01: Dissectible Brain & Hemodynamics -->
+    <section id="chapter-0" class="chapter-section" data-chapter="0">
+      <div class="interactive-card alabaster-panel p-5 md:p-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#C85A72] font-semibold">
+            Chapter 01 · Macro-Anatomy &amp; Flow
+          </span>
+          <button type="button" data-minimize-narrative class="text-xs font-mono-tech px-2.5 py-1 rounded-full border border-[#151413]/15 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+            − Hide Card
+          </button>
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold tracking-tight leading-snug mb-2.5">
+          Dissectible Cortex, Hemodynamics &amp; White-Matter Tracts
+        </h1>
+        <p class="text-xs md:text-sm text-[#5C5852] leading-relaxed mb-4">
+          Explore a translucent light-pink cerebral architecture sculpted with winding gyri and sulci, deep longitudinal fissure, striated cerebellar folia, subcortical limbic nuclei, branching arterial/venous blood flow, and pyramidal neuron axon bundles.
+        </p>
+
+        <!-- Organ Inspector Readout -->
+        <div class="rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-3.5 mb-3.5">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-mono-tech uppercase tracking-wider text-[#5C5852]">Selected Structure</span>
+            <span id="organ-vascular-badge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#C85A72]/15 text-[#9E2B44]">
+              ACA · Pial Arbor
+            </span>
+          </div>
+          <div id="organ-inspector-title" class="text-sm font-semibold text-[#151413] mb-1">
+            Frontal Lobe &amp; Dorsolateral PFC
+          </div>
+          <p id="organ-inspector-desc" class="text-xs text-[#5C5852] leading-relaxed">
+            Governs executive working memory, cognitive control, and goal maintenance. Click any lobe or subcortical hub on the 3D brain to inspect its role and interruption vulnerability.
+          </p>
+        </div>
+
+        <!-- Quick Structure Selector Pills -->
+        <div class="flex flex-wrap gap-1.5 font-ui-clean">
+          <button type="button" data-select-organ="frontal" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413] text-white cursor-pointer">Frontal</button>
+          <button type="button" data-select-organ="parietal" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Parietal</button>
+          <button type="button" data-select-organ="temporal" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Temporal</button>
+          <button type="button" data-select-organ="occipital" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Occipital</button>
+          <button type="button" data-select-organ="limbic" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Limbic &amp; Thalamus</button>
+          <button type="button" data-select-organ="cerebellum" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Cerebellum</button>
+          <button type="button" data-select-organ="brainstem" class="organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer">Brainstem</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 02: The 47-Second Attention Trap -->
+    <section id="chapter-1" class="chapter-section" data-chapter="1">
+      <div class="interactive-card alabaster-panel p-5 md:p-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#D9381E] font-semibold">
+            Chapter 02 · Task Interruption Dynamics
+          </span>
+          <button type="button" data-minimize-narrative class="text-xs font-mono-tech px-2.5 py-1 rounded-full border border-[#151413]/15 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+            − Hide Card
+          </button>
+        </div>
+        <h2 class="text-xl md:text-2xl font-semibold tracking-tight leading-snug mb-2.5">
+          The 47-Second Trap &amp; Salience Hijack
+        </h2>
+        <p class="text-xs md:text-sm text-[#5C5852] leading-relaxed mb-4">
+          When an active task is interrupted, salience signals trigger an <strong class="text-[#151413]">Amygdala</strong> flare and accelerate hemodynamic surge while <strong class="text-[#151413]">dlPFC</strong> working-memory coherence drops and axonal wavepackets desynchronize—creating a ~47-second micro-fragmentation threshold and up to <span class="font-mono-tech text-[#151413]">23m 15s</span> of deep-focus recovery debt.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+          <div class="rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-2.5">
+            <div class="text-[10px] font-mono-tech text-[#5C5852]">dlPFC COHERENCE</div>
+            <div id="stat-dlpfc" class="text-sm font-semibold font-mono-tech text-[#2563EB] mt-0.5">92%</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-2.5">
+            <div class="text-[10px] font-mono-tech text-[#5C5852]">AMYGDALA FLARE</div>
+            <div id="stat-amygdala" class="text-sm font-semibold font-mono-tech text-[#151413] mt-0.5">18%</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-2.5">
+            <div class="text-[10px] font-mono-tech text-[#5C5852]">RECOVERY DEBT</div>
+            <div id="stat-debt" class="text-sm font-semibold font-mono-tech text-[#D9381E] mt-0.5">23:15</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 font-ui-clean">
+          <button id="btn-trigger-interruption" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#D9381E] hover:bg-[#B92B14] text-white transition shadow-sm cursor-pointer">
+            Trigger Task Interruption
+          </button>
+          <button id="btn-reset-focus" type="button" class="py-2.5 px-3.5 rounded-xl text-xs font-medium bg-[#151413]/8 hover:bg-[#151413]/15 text-[#151413] transition cursor-pointer">
+            Restore Flow
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 03: Earth Electrodynamic Induction -->
+    <section id="chapter-2" class="chapter-section" data-chapter="2">
+      <div class="interactive-card alabaster-panel p-5 md:p-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#B47B14] font-semibold">
+            Chapter 03 · Planetary Electrodynamics
+          </span>
+          <button type="button" data-minimize-narrative class="text-xs font-mono-tech px-2.5 py-1 rounded-full border border-[#151413]/15 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+            − Hide Card
+          </button>
+        </div>
+        <h2 class="text-xl md:text-2xl font-semibold tracking-tight leading-snug mb-2.5">
+          Earth Electrodynamic Induction &amp; Schumann Cavity
+        </h2>
+        <p class="text-xs md:text-sm text-[#5C5852] leading-relaxed mb-4">
+          Coupling terrestrial electrodynamic observations with cortical rhythms: tune Earth-ionosphere <strong class="text-[#151413]">Schumann cavity harmonics</strong> (7.83 Hz fundamental to higher modes) and geomagnetic <strong class="text-[#151413]">Kp</strong> activity to visualize field shells wrapping the cranium.
+        </p>
+
+        <div class="space-y-3.5 rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-3.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-[#151413]">Schumann Resonance</span>
+              <span id="schumann-val" class="font-mono-tech text-[#B47B14] font-semibold">7.83 Hz</span>
+            </div>
+            <input id="schumann-slider" type="range" min="7.83" max="27.3" step="0.01" value="7.83" class="obs-slider" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-[#151413]">Geomagnetic Kp Index</span>
+              <span id="kp-val" class="font-mono-tech text-[#151413] font-semibold">Kp 3.0</span>
+            </div>
+            <input id="kp-slider" type="range" min="0" max="9" step="0.5" value="3.0" class="obs-slider" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 04: NeuroSonics Microtubule Cavitation -->
+    <section id="chapter-3" class="chapter-section" data-chapter="3">
+      <div class="interactive-card alabaster-panel p-5 md:p-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#2563EB] font-semibold">
+            Chapter 04 · NeuroSonics Lattice
+          </span>
+          <button type="button" data-minimize-narrative class="text-xs font-mono-tech px-2.5 py-1 rounded-full border border-[#151413]/15 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+            − Hide Card
+          </button>
+        </div>
+        <h2 class="text-xl md:text-2xl font-semibold tracking-tight leading-snug mb-2.5">
+          13-Protofilament Microtubule Cavitation
+        </h2>
+        <p class="text-xs md:text-sm text-[#5C5852] leading-relaxed mb-4">
+          Zooming into the cytoskeletal lattice: a 13-protofilament helical &alpha;/&beta;-tubulin cylinder surrounded by acoustic pressure waves and a central lumen nanobubble capable of <strong class="text-[#151413]">sonoluminescent photon bursts</strong>.
+        </p>
+
+        <div class="rounded-xl bg-[#FAF8F5] border border-[#151413]/10 p-3.5 mb-3.5">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-[#151413]">Acoustic Transducer Drive</span>
+            <span id="acoustic-mhz-val" class="font-mono-tech text-[#2563EB] font-semibold">1.20 MHz</span>
+          </div>
+          <input id="acoustic-slider" type="range" min="0.25" max="3.50" step="0.05" value="1.20" class="obs-slider" />
+        </div>
+
+        <button id="btn-cavitation-burst" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition shadow-sm cursor-pointer font-ui-clean">
+          Trigger Sonoluminescent Cavitation Burst
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- SCIENTIFIC MONOGRAPHS & ARCHIVE REPOSITORIES SECTION                    -->
+  <!-- ======================================================================= -->
+  <section id="research-monographs" class="relative z-20 pointer-events-auto bg-[#FAF8F5] border-t border-[#151413]/12 shadow-[0_-24px_60px_rgba(21,20,19,0.08)]">
+    <div class="max-w-6xl mx-auto px-5 md:px-10 py-16 md:py-24">
+      <!-- Section Masthead -->
+      <div class="border-b border-[#151413]/15 pb-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div class="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#C85A72] font-semibold mb-2">
+            NeuroElectrodyn Research Compendium · Three Coupled Investigations
+          </div>
+          <h2 class="text-2xl md:text-4xl font-bold tracking-tight text-[#151413] leading-tight">
+            Theoretical &amp; Empirical Monographs
+          </h2>
+          <p class="text-sm md:text-base text-[#5C5852] mt-2 max-w-2xl leading-relaxed">
+            Synthesizing cognitive interruption neurodynamics, geophysical electromagnetic induction, and ultrasonic microtubule biophysics across macroscopic, planetary, and subcellular scales.
+          </p>
+        </div>
+        <div class="text-xs font-mono-tech text-[#5C5852] shrink-0">
+          Author: <strong class="text-[#151413]">Rushil Jilla - Independent Researcher</strong>
+        </div>
+      </div>
+
+      <!-- Interactive Monograph Selector Tabs -->
+      <div class="flex flex-wrap gap-2 mb-10 font-ui-clean" role="tablist" aria-label="Research Monographs">
+        <button type="button" data-article-tab="all" class="article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413] text-white transition cursor-pointer">
+          All Three Monographs (Complete)
+        </button>
+        <button type="button" data-article-tab="article-1" class="article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 transition cursor-pointer">
+          I. The 47-Second Trap &amp; Task Interruption
+        </button>
+        <button type="button" data-article-tab="article-2" class="article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 transition cursor-pointer">
+          II. Earth Electrodynamic Induction
+        </button>
+        <button type="button" data-article-tab="article-3" class="article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 transition cursor-pointer">
+          III. NeuroSonics Microtubule Cavitation
+        </button>
+      </div>
+
+      <!-- Three Complete Scientific Articles -->
+      <div class="space-y-16">
+        <!-- ================================================================= -->
+        <!-- MONOGRAPH I: THE 47-SECOND TRAP & TASK INTERRUPTION               -->
+        <!-- ================================================================= -->
+        <article id="article-1" class="monograph-card rounded-3xl bg-white border border-[#151413]/12 p-6 sm:p-10 md:p-12 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#151413]/10 pb-6 mb-8">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-tech text-xs px-3 py-1 rounded-full bg-[#D9381E]/12 text-[#D9381E] font-semibold">
+                MONOGRAPH I · COGNITIVE NEURODYNAMICS
+              </span>
+              <span class="font-mono-tech text-xs text-[#5C5852]">Zenodo Record 24449236</span>
+            </div>
+            <button type="button" data-launch-sim="1" class="font-ui-clean text-xs font-semibold px-3.5 py-1.5 rounded-full border border-[#151413]/20 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+              Simulate in 3D Brain ↑
+            </button>
+          </div>
+
+          <header class="mb-8">
+            <h3 class="text-2xl md:text-3xl font-bold text-[#151413] leading-snug mb-3">
+              The 47-Second Trap: Neurobiological Mechanisms of Task-in-Motion Interruption, Attention Residue, and Prefrontal Recovery Debt
+            </h3>
+            <p class="text-xs md:text-sm font-mono-tech text-[#5C5852]">
+              Rushil Jilla - Independent Researcher · Archived on Zenodo (Record ID: 24449236)
+            </p>
+          </header>
+
+          <div class="space-y-5 text-sm md:text-[15.5px] text-[#272523] leading-[1.85]">
+            <div class="rounded-2xl bg-[#FAF8F5] border border-[#151413]/10 p-5 mb-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#D9381E] font-semibold mb-1.5">Abstract</div>
+              <p class="text-xs md:text-sm text-[#4A4640] leading-relaxed">
+                Modern cognitive workflows are increasingly governed by involuntary micro-interruptions that fracture sustained executive focus before deep working-memory consolidation can stabilize. Empirical telemetry demonstrates that median uninterrupted attentional dwell time has compressed to approximately <strong>47 seconds</strong>, while each external or self-initiated interruption imposes an asymmetric re-immersion penalty averaging <strong>23 minutes and 15 seconds</strong>. Here, we formalize the neurobiological cascade triggered when a task in motion is abruptly disrupted—mapping salience-network hijacking across the basolateral amygdala and anterior insula, gamma-band phase desynchronization in the dorsolateral prefrontal cortex (dlPFC), persistent subcortical attention residue, and neurovascular reallocation across frontoparietal control networks.
+              </p>
+            </div>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">1. Introduction: The 47-Second Attentional Horizon</h4>
+            <p>
+              Sustained cognitive execution requires the active maintenance of task-relevant goal representations against continuous sensory and internal interference. Longitudinal behavioral telemetry across knowledge-work environments reveals a steep secular contraction in continuous focus windows: from roughly 150 seconds two decades ago, to 75 seconds in mid-2010s observational cohorts, down to a median continuous screen-dwell horizon of <strong>47 seconds</strong> prior to an attentional switch. Crucially, this 47-second threshold does not merely reflect passive boredom; rather, it represents an endogenous vulnerability window during which associative working-memory buffers have been loaded into the prefrontal cortex without yet achieving attractor-state stability.
+            </p>
+            <p>
+              When an interruption strikes a task in motion inside this sub-minute horizon, the brain cannot instantaneously flush the active task schema. Instead, the interrupted goal persists in a sub-threshold reverberatory state—termed <em>attention residue</em>—competing directly with the newly introduced stimulus for limited frontoparietal metabolic and oscillatory bandwidth.
+            </p>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">2. Salience Network Hijack &amp; Prefrontal-Amygdalar Coupling</h4>
+            <p>
+              At the circuit level, an unexpected notification, environmental cue, or intrusive task switch activates the dorsal anterior cingulate cortex (dACC) and anterior insula alongside rapid subcortical signaling from the <strong>amygdala</strong>. Noradrenergic bursts originating in the locus coeruleus (LC–NE system) transiently elevate cortical gain, shifting neural dynamics from tonic exploitation (deep single-task execution) to phasic exploration (orienting toward novel stimuli).
+            </p>
+            <p>
+              Simultaneously, persistent recurrent firing among layer III pyramidal neurons in the <strong>dorsolateral prefrontal cortex (dlPFC)</strong>—which sustains rule sets and intermediate variables via NMDA-receptor-mediated synaptic reverberation—suffers abrupt phase desynchronization. Beta- and gamma-band coherence between the dlPFC, superior parietal lobule, and mediodorsal thalamus degrades within hundreds of milliseconds, while regional cerebral blood flow (rCBF) surges toward salience and orienting hubs.
+            </p>
+
+            <div class="rounded-2xl bg-[#FAF8F5] border-l-4 border-[#D9381E] p-4 my-5 font-mono-tech text-xs md:text-[13px] text-[#151413] overflow-x-auto">
+              <div>C<sub>dlPFC</sub>(t) = C<sub>0</sub> · exp(−λ<sub>int</sub> · N<sub>sw</sub>) + (1 − C<sub>0</sub>)[1 − exp(−t / τ<sub>rec</sub>)]</div>
+              <div class="text-[11px] text-[#5C5852] mt-1.5">
+                where τ<sub>rec</sub> ≈ 1,395 s (23m 15s) characterizes full executive attractor re-convergence following a high-salience task interruption.
+              </div>
+            </div>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">3. Asymmetric Recovery Debt &amp; Metabolic Cost of Context Switching</h4>
+            <p>
+              While an interruption itself may last less than ten seconds, behavioral reconstruction and cognitive load assays indicate that returning to the original task at pre-interruption depth requires an average of <strong>23 minutes and 15 seconds</strong>. During this recovery interval, individuals frequently traverse two to three intermediate distractor tasks before re-establishing the original mental model.
+            </p>
+            <p>
+              Neurochemically, repeated crossings of the 47-second trap elevate hypothalamic–pituitary–adrenal (HPA) axis tone and cortical cortisol exposure, reinforcing habitual self-interruption loops: once conditioned to rapid 47-second novelty cycles, the brain exhibits anticipatory dopaminergic/noradrenergic restlessness even in the absence of external alerts. Mitigating the 47-second trap therefore requires structural protection of uninterrupted ultradian blocks, allowing prefrontal-thalamic circuits to pass beyond the 47-second destabilization threshold into low-friction flow.
+            </p>
+          </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- MONOGRAPH II: EARTH ELECTRODYNAMIC INDUCTION                      -->
+        <!-- ================================================================= -->
+        <article id="article-2" class="monograph-card rounded-3xl bg-white border border-[#151413]/12 p-6 sm:p-10 md:p-12 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#151413]/10 pb-6 mb-8">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-tech text-xs px-3 py-1 rounded-full bg-[#B47B14]/15 text-[#92610B] font-semibold">
+                MONOGRAPH II · GEOPHYSICAL ELECTRODYNAMICS
+              </span>
+              <span class="font-mono-tech text-xs text-[#5C5852]">3D MHD-EM Solver v2.4</span>
+            </div>
+            <button type="button" data-launch-sim="2" class="font-ui-clean text-xs font-semibold px-3.5 py-1.5 rounded-full border border-[#151413]/20 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+              Simulate Schumann Field ↑
+            </button>
+          </div>
+
+          <header class="mb-8">
+            <h3 class="text-2xl md:text-3xl font-bold text-[#151413] leading-snug mb-3">
+              Coupled Magnetospheric Forcing and Three-Dimensional Electromagnetic Induction Across Heterogeneous Ocean–Lithosphere Structures &amp; Cavity Harmonics
+            </h3>
+            <p class="text-xs md:text-sm font-mono-tech text-[#5C5852]">
+              Rushil Jilla - Independent Researcher · Earth Electrodynamic Induction Digital Observatory
+            </p>
+          </header>
+
+          <div class="space-y-5 text-sm md:text-[15.5px] text-[#272523] leading-[1.85]">
+            <div class="rounded-2xl bg-[#FAF8F5] border border-[#151413]/10 p-5 mb-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#B47B14] font-semibold mb-1.5">Abstract</div>
+              <p class="text-xs md:text-sm text-[#4A4640] leading-relaxed">
+                Time-varying solar-wind dynamic pressure and southward interplanetary magnetic field (IMF <em>B<sub>z</sub></em>) excursions drive global magnetospheric-ionospheric current systems that inductively couple into Earth's electrically heterogeneous crust, oceans, and upper mantle. Using a three-dimensional quasi-static magnetotelluric finite-volume formulation, we quantify horizontal geoelectric field amplification (<em>E</em><sub>coast</sub>) and vertical magnetic field anomalies (Δ<em>B<sub>z</sub></em>) across sharp ocean–continent bathymetric boundaries, while examining how global Earth–ionosphere cavity resonances (the 7.83 Hz Schumann fundamental and higher harmonics) establish ambient extremely-low-frequency (ELF) electrodynamic fields overlapping human cortical alpha/theta rhythms.
+              </p>
+            </div>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">1. Governing Quasi-Static Magnetotelluric &amp; Diffusion Equations</h4>
+            <p>
+              In the ultra-low-frequency (ULF, 1–100 mHz) and extremely-low-frequency (ELF, 3–30 Hz) geomagnetic induction regimes, displacement currents ∂<strong>D</strong>/∂<em>t</em> are negligible relative to ohmic conduction currents in conductive Earth media (σ ≫ ωε<sub>0</sub>). Electromagnetic induction across the coupled ionosphere–ocean–lithosphere system is governed by Faraday's law of induction, Ampère's circuital law, and an anisotropic rank-2 electrical conductivity tensor <strong>σ</strong>(<em>x, y, z</em>):
+            </p>
+
+            <div class="rounded-2xl bg-[#FAF8F5] border-l-4 border-[#B47B14] p-4 my-5 font-mono-tech text-xs md:text-[13px] text-[#151413] space-y-1.5 overflow-x-auto">
+              <div>∇ × <strong>E</strong> = −∂<strong>B</strong>/∂<em>t</em>, &nbsp;&nbsp;&nbsp; ∇ × <strong>B</strong> = μ<sub>0</sub><strong>J</strong>, &nbsp;&nbsp;&nbsp; <strong>J</strong> = <strong>σ</strong>(<em>x,y,z</em>) · <strong>E</strong></div>
+              <div>∂<strong>B</strong>/∂<em>t</em> = −∇ × [ (μ<sub>0</sub><strong>σ</strong>)<sup>−1</sup> ∇ × <strong>B</strong> ], &nbsp;&nbsp;&nbsp; δ(ω) = √(2 / ωμ<sub>0</sub>σ)</div>
+            </div>
+
+            <p>
+              Here, δ(ω) defines the electromagnetic skin depth governing vertical attenuation across stratified geophysical shells: the E-region ionosphere (altitude <em>h</em> ≈ 110 km, Pedersen conductivity Σ<sub>P</sub> ≈ 5.0 S, Hall conductivity Σ<sub>H</sub> ≈ 10.0 S), saline ocean basins (<em>d<sub>o</sub></em> ≈ 4.0 km, σ<sub><em>o</em></sub> ≈ 3.2 S/m), resistive crystalline continental crust (<em>L</em> ≈ 100 km, σ<sub><em>c</em></sub> ≈ 10<sup>−3</sup> S/m with azimuthal anisotropy factor <em>A</em><sub>σ</sub>), and the deeper upper/lower mantle (σ<sub><em>m</em></sub> ≈ 0.10 S/m).
+            </p>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">2. The Continental-Shelf Geomagnetic Coast Effect</h4>
+            <p>
+              Because seawater exhibits an electrical conductivity more than three orders of magnitude greater than dry continental lithosphere (3.2 S/m vs. 10<sup>−3</sup> S/m), time-varying geomagnetic perturbations (∂<strong>B</strong>/∂<em>t</em>) preferentially channel intense telluric eddy currents within deep ocean basins. At steep continental-shelf bathymetric gradients <em>b</em>(<em>x, y</em>), current continuity (∇ · <strong>J</strong> = 0) forces induced current sheets to deflect downward and pile up along the coastal boundary.
+            </p>
+            <p>
+              This current deflection generates localized horizontal geoelectric field spikes exceeding 50 mV/km—representing a ~7.5× coastal amplification factor over uniform slab baselines—accompanied by sharp vertical magnetic field perturbations (Δ<em>B<sub>z</sub></em> &gt; 140 nT) during geomagnetic storm-time <em>Kp</em> enhancements. Numerical convergence across 64<sup>3</sup>, 128<sup>3</sup>, and 256<sup>3</sup> spherical-shell grids confirms agreement within &lt;0.3% against analytical Cagniard–Tikhonov 1D layered half-space magnetotelluric impedances.
+            </p>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">3. Earth–Ionosphere Schumann Cavity Harmonics &amp; Neuro-Electrodynamic Overlap</h4>
+            <p>
+              Concurrently, global lightning discharges excite transverse magnetic (TM) standing waves within the spherical waveguide bounded by Earth's conductive surface and the lower ionosphere. The eigenfrequencies of this spherical cavity follow <em>f<sub>n</sub></em> ≈ (<em>c</em> / 2π<em>R</em><sub>E</sub>)√[<em>n</em>(<em>n</em> + 1)], yielding a fundamental resonance at <strong>7.83 Hz</strong> and higher harmonics at 14.3, 20.8, and 27.3 Hz. Notably, this spectral band coincides directly with human theta–alpha cortical oscillations (7–13 Hz) and sensorimotor beta rhythms (14–27 Hz), establishing a physical electrodynamic bridge between planetary geomagnetic dynamics and neural phase-locking sensitivity.
+            </p>
+          </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- MONOGRAPH III: NEUROSONICS MICROTUBULE CAVITATION                 -->
+        <!-- ================================================================= -->
+        <article id="article-3" class="monograph-card rounded-3xl bg-white border border-[#151413]/12 p-6 sm:p-10 md:p-12 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#151413]/10 pb-6 mb-8">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-tech text-xs px-3 py-1 rounded-full bg-[#2563EB]/12 text-[#2563EB] font-semibold">
+                MONOGRAPH III · QUANTUM &amp; ULTRASONIC BIOPHYSICS
+              </span>
+              <span class="font-mono-tech text-xs text-[#5C5852]">Rayleigh–Plesset Solver</span>
+            </div>
+            <button type="button" data-launch-sim="3" class="font-ui-clean text-xs font-semibold px-3.5 py-1.5 rounded-full border border-[#151413]/20 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+              Inspect Microtubule Lattice ↑
+            </button>
+          </div>
+
+          <header class="mb-8">
+            <h3 class="text-2xl md:text-3xl font-bold text-[#151413] leading-snug mb-3">
+              Acoustic Cavitation Dynamics and Sonoluminescent Photon Emission Inside 13-Protofilament Neuronal Microtubule Lattices
+            </h3>
+            <p class="text-xs md:text-sm font-mono-tech text-[#5C5852]">
+              Rushil Jilla - Independent Researcher · NeuroSonics-3D Cavitation Observatory
+            </p>
+          </header>
+
+          <div class="space-y-5 text-sm md:text-[15.5px] text-[#272523] leading-[1.85]">
+            <div class="rounded-2xl bg-[#FAF8F5] border border-[#151413]/10 p-5 mb-6">
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#2563EB] font-semibold mb-1.5">Abstract</div>
+              <p class="text-xs md:text-sm text-[#4A4640] leading-relaxed">
+                Transcranial low-intensity focused ultrasound (LIFU) modulates neuronal excitability at sub-thermal acoustic intensities through non-thermal mechano-electrical mechanisms that remain incompletely resolved. We formulate a coupled hydrodynamic and lattice-electrodynamic model in which megahertz ultrasonic pressure fields drive inertial cavitation of sub-micron gas/vapor nanobubbles within or adjacent to <strong>13-protofilament neuronal microtubule lattices</strong>. Solving the nonlinear Rayleigh–Plesset equation demonstrates that high-compression bubble collapse (<em>R</em><sub>max</sub>/<em>R</em><sub>min</sub> ≈ 6.5) generates transient adiabatic core temperatures exceeding 5,700–8,000 K and emits broadband UV–cyan sonoluminescent photon bursts (310–460 nm) capable of exciting aromatic tryptophan chromophores and inducing localized &alpha;/&beta;-tubulin dipole depolarization.
+              </p>
+            </div>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">1. Cytoskeletal Architecture of the 13-Protofilament B-Lattice</h4>
+            <p>
+              Within neuronal axons and apical dendrites, microtubules assemble as hollow cylindrical polymers (~25 nm outer diameter, ~15 nm inner lumen) composed of <strong>13 longitudinal protofilaments</strong> arranged in a 3-start helical B-lattice of &alpha;/&beta;-tubulin heterodimers. Each tubulin dimer possesses a substantial permanent electric dipole moment (~1,700 Debye) and houses an internal hydrophobic pocket containing eight tryptophan residues whose indole rings exhibit strong optical absorption in the ultraviolet band and dipole–dipole Förster resonance energy transfer (FRET) along the protofilament axis.
+            </p>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">2. Nonlinear Rayleigh–Plesset Inertial Cavitation Dynamics</h4>
+            <p>
+              Under an externally applied ultrasonic pressure wave <em>P</em><sub>US</sub>(<em>t</em>) = <em>P<sub>a</sub></em> sin(ω<em>t</em>) at frequency <em>f</em><sub>US</sub> (ranging from 420 kHz to 2.0 MHz) and peak negative pressure amplitude <em>P<sub>a</sub></em> (0.5–3.5 atm), a nanobubble of equilibrium radius <em>R</em><sub>0</sub> embedded in the cytoplasmic or perisomatic fluid undergoes violent radial expansion followed by inertial collapse governed by the compressible Rayleigh–Plesset equation:
+            </p>
+
+            <div class="rounded-2xl bg-[#FAF8F5] border-l-4 border-[#2563EB] p-4 my-5 font-mono-tech text-xs md:text-[13px] text-[#151413] space-y-1.5 overflow-x-auto">
+              <div><em>R</em><em>R&#776;</em> + (3/2)<em>R&#775;</em><sup>2</sup> = ρ<sup>−1</sup> [ <em>P<sub>g</sub></em>(<em>R</em>) − <em>P</em><sub>0</sub> − <em>P<sub>a</sub></em> sin(ω<em>t</em>) − 2σ/<em>R</em> − 4μ<em>R&#775;</em>/<em>R</em> ]</div>
+              <div><em>P<sub>g</sub></em>(<em>R</em>) = (<em>P</em><sub>0</sub> + 2σ/<em>R</em><sub>0</sub>)(<em>R</em><sub>0</sub> / <em>R</em>)<sup>3γ</sup>, &nbsp;&nbsp;&nbsp; <em>T</em><sub>collapse</sub> = <em>T</em><sub>0</sub>(<em>R</em><sub>max</sub> / <em>R</em><sub>min</sub>)<sup>3(γ−1)</sup></div>
+            </div>
+
+            <p>
+              Here, ρ is cytoplasmic fluid density, σ is interfacial surface tension, μ is dynamic viscosity, and γ is the polytropic gas exponent. During the rarefaction half-cycle, the cavity expands to <em>R</em><sub>max</sub> before the subsequent compression wave drives inward wall velocities approaching Mach 1. At minimum radius <em>R</em><sub>min</sub> (compression ratio <em>R</em><sub>max</sub>/<em>R</em><sub>min</sub> ≈ 6.5), quasi-adiabatic compression heats the trapped gas-vapor core to peak plasma temperatures of 5,700–8,000 K over picosecond timescales.
+            </p>
+
+            <h4 class="text-lg font-bold text-[#151413] pt-2">3. Sonoluminescent UV–Cyan Emission &amp; Tubulin Dipole Coupling</h4>
+            <p>
+              Bremsstrahlung and molecular recombination radiation from the collapsed plasma core releases an ultrashort sonoluminescent flash (~3.6 × 10<sup>5</sup> photons/s effective flux in the <strong>310–460 nm UV–cyan spectrum</strong>). Because this emission band overlaps the electronic excitation spectrum of tubulin tryptophan networks and structured interfacial vicinal water, sonoluminescent flashes—coupled with acoustic radiation pressure waves flexing the 13 protofilaments—trigger conformational dipole shifts (+18.4 mV local mechano-optical lattice depolarization) that propagate along axonal microtubules to modulate synaptic plasticity and neural coherence.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PRIMARY PUBLICATIONS & INTERACTIVE OBSERVATORY REPOSITORY LINKS     -->
+      <!-- =================================================================== -->
+      <footer class="mt-20 pt-12 border-t border-[#151413]/15">
+        <div class="mb-8">
+          <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#C85A72] font-semibold mb-2">
+            Primary Research Record &amp; Companion Observatories
+          </div>
+          <h3 class="text-xl md:text-2xl font-bold text-[#151413]">
+            Explore the Original Publication &amp; Dedicated Interactive Repositories
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 font-ui-clean">
+          <!-- Link 1: Zenodo Article -->
+          <a href="https://zenodo.org/records/24449236" target="_blank" rel="noopener noreferrer" class="group rounded-2xl bg-white border border-[#151413]/12 p-6 hover:border-[#D9381E] hover:shadow-lg transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-[#D9381E]/12 text-[#D9381E] font-semibold">
+                  ZENODO ARCHIVE
+                </span>
+                <span class="text-xs text-[#5C5852] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">↗</span>
+              </div>
+              <h4 class="font-serif-editorial text-base font-bold text-[#151413] mb-2 group-hover:text-[#D9381E] transition">
+                The 47-Second Trap &amp; Task Interruption Research Article
+              </h4>
+              <p class="text-xs text-[#5C5852] leading-relaxed mb-4">
+                Full archived manuscript on Zenodo (Record 24449236) detailing the 47-second attentional horizon, task-in-motion disruption, and prefrontal recovery debt.
+              </p>
+            </div>
+            <div class="font-mono-tech text-[11px] text-[#151413] truncate pt-3 border-t border-[#151413]/8">
+              zenodo.org/records/24449236
+            </div>
+          </a>
+
+          <!-- Link 2: Earth Electrodynamic Induction Observatory -->
+          <a href="https://rushilj158-byte.github.io/earth-induction-observatory/" target="_blank" rel="noopener noreferrer" class="group rounded-2xl bg-white border border-[#151413]/12 p-6 hover:border-[#B47B14] hover:shadow-lg transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-[#B47B14]/15 text-[#92610B] font-semibold">
+                  GITHUB REPOSITORY 01
+                </span>
+                <span class="text-xs text-[#5C5852] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">↗</span>
+              </div>
+              <h4 class="font-serif-editorial text-base font-bold text-[#151413] mb-2 group-hover:text-[#B47B14] transition">
+                Earth Electrodynamic Induction Digital Observatory
+              </h4>
+              <p class="text-xs text-[#5C5852] leading-relaxed mb-4">
+                Interactive 3D MHD-EM planetary cutaway solver modeling magnetospheric forcing, coastal geomagnetic shelf induction, and telluric current channeling.
+              </p>
+            </div>
+            <div class="font-mono-tech text-[11px] text-[#151413] truncate pt-3 border-t border-[#151413]/8">
+              rushilj158-byte.github.io/earth-induction-observatory
+            </div>
+          </a>
+
+          <!-- Link 3: NeuroSonics-3D Observatory -->
+          <a href="https://rushilj158-byte.github.io/NeuroSonics-3D-Sonoluminescent-Microtubule-Cavitation-Observatory/" target="_blank" rel="noopener noreferrer" class="group rounded-2xl bg-white border border-[#151413]/12 p-6 hover:border-[#2563EB] hover:shadow-lg transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-[#2563EB]/12 text-[#2563EB] font-semibold">
+                  GITHUB REPOSITORY 02
+                </span>
+                <span class="text-xs text-[#5C5852] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">↗</span>
+              </div>
+              <h4 class="font-serif-editorial text-base font-bold text-[#151413] mb-2 group-hover:text-[#2563EB] transition">
+                NeuroSonics-3D: Sonoluminescent Microtubule Cavitation Observatory
+              </h4>
+              <p class="text-xs text-[#5C5852] leading-relaxed mb-4">
+                Interactive Rayleigh–Plesset acoustic cavitation solver simulating inertial bubble collapse, UV-cyan photon flashes, and neuronal microtubule depolarization.
+              </p>
+            </div>
+            <div class="font-mono-tech text-[11px] text-[#151413] truncate pt-3 border-t border-[#151413]/8">
+              rushilj158-byte.github.io/NeuroSonics-3D...
+            </div>
+          </a>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-[#151413]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C5852]">
+          <div>
+            <strong>NeuroElectrodyn</strong> — Neuro-Electrodynamic &amp; Cognitive Observatory · Created by <strong class="text-[#151413]">Rushil Jilla - Independent Researcher</strong>
+          </div>
+          <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="font-ui-clean font-semibold text-[#151413] hover:text-[#C85A72] transition cursor-pointer">
+            ↑ Return to 3D Brain Observatory
+          </button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Restore Pill for Minimized Narrative Card (Bottom-Left) -->
+  <div id="narrative-restore-wrap" class="fixed bottom-4 left-4 z-30 hidden">
+    <button id="btn-restore-narrative" type="button" class="restore-pill px-4 py-2 text-xs font-medium flex items-center gap-2 cursor-pointer font-ui-clean">
+      <span>+ Show Chapter Notes</span>
+    </button>
+  </div>
+
+  <!-- Bottom-Right Telemetry & Dissection Dock -->
+  <aside id="telemetry-dock-wrap" class="fixed bottom-4 right-4 z-30 w-[calc(100vw-2rem)] sm:w-[340px] pointer-events-auto">
+    <div id="telemetry-dock-expanded" class="alabaster-panel p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-tech text-[11px] uppercase tracking-wider font-semibold text-[#151413]">
+            Dissection &amp; Telemetry
+          </span>
+          <span id="live-mode-badge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-[#2563EB]/12 text-[#2563EB]">
+            COHERENT
+          </span>
+        </div>
+        <button id="btn-minimize-dock" type="button" title="Minimize Telemetry Dock" class="text-xs font-mono-tech px-2.5 py-0.5 rounded-full border border-[#151413]/15 hover:bg-[#151413] hover:text-white transition cursor-pointer">
+          −
+        </button>
+      </div>
+
+      <!-- Anatomical Explosion Slider -->
+      <div class="mb-3">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-[#5C5852] font-medium">Anatomical Dissection</span>
+          <span id="explode-val" class="font-mono-tech text-[#151413] font-semibold">0%</span>
+        </div>
+        <input id="explode-slider" type="range" min="0" max="100" step="1" value="0" class="obs-slider" />
+      </div>
+
+      <!-- Layer Visibility Toggles -->
+      <div class="grid grid-cols-3 gap-1.5 mb-3 font-ui-clean">
+        <button id="toggle-cortex" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#151413] text-white transition cursor-pointer">
+          Cortex
+        </button>
+        <button id="toggle-vasculature" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#151413] text-white transition cursor-pointer">
+          Blood Flow
+        </button>
+        <button id="toggle-tracts" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#151413] text-white transition cursor-pointer">
+          Neurons
+        </button>
+      </div>
+
+      <!-- Live Telemetry Readout Row -->
+      <div class="flex items-center justify-between pt-2.5 border-t border-[#151413]/10 text-[11px] font-mono-tech text-[#5C5852]">
+        <span>47s Trap Window: <strong id="trap-timer-val" class="text-[#151413]">47.0s</strong></span>
+        <span>Hemodynamic: <strong id="hemo-rate-val" class="text-[#C85A72]">1.00×</strong></span>
+      </div>
+    </div>
+
+    <!-- Minimized Dock Restore Pill -->
+    <div id="telemetry-dock-minimized" class="hidden flex justify-end">
+      <button id="btn-restore-dock" type="button" class="restore-pill px-4 py-2 text-xs font-mono-tech flex items-center gap-2 cursor-pointer">
+        <span>+ Dissection &amp; Telemetry</span>
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. OBSERVATORY STATE, ANATOMICAL METADATA & TOAST HELPER
+    // -------------------------------------------------------------------------
+    function renderBrandBadgePng(size = 96) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Deep obsidian circular/square badge with blush-rose & cobalt electrodynamic rings
+      ctx.fillStyle = '#151413';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = '#F8C5D0';
+      ctx.lineWidth = Math.max(3, size * 0.05);
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.36, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#60A5FA';
+      ctx.lineWidth = Math.max(2, size * 0.035);
+      ctx.beginPath();
+      ctx.ellipse(size * 0.5, size * 0.5, size * 0.42, size * 0.18, Math.PI / 6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FAF8F5';
+      ctx.font = `bold ${Math.round(size * 0.34)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('NE', size * 0.5, size * 0.53);
+
+      return c.toDataURL('image/png');
+    }
+
+    const brandBadgeDataUrl = renderBrandBadgePng(96);
+    const headerBadgeEl = document.getElementById('header-brand-badge');
+    if (headerBadgeEl) headerBadgeEl.src = brandBadgeDataUrl;
+
+    const state = {
+      activeChapter: 0,
+      selectedOrgan: 'frontal',
+      explodeFactor: 0,
+      showCortex: true,
+      showVasculature: true,
+      showTracts: true,
+      fullBrainMode: false,
+      isInterrupted: false,
+      trapTimer: 47.0,
+      recoverySeconds: 23 * 60 + 15,
+      schumannHz: 7.83,
+      kpIndex: 3.0,
+      acousticMhz: 1.20,
+      cavitationEnergy: 0.0
+    };
+
+    const organMetadata = {
+      frontal: {
+        title: 'Frontal Lobe & Dorsolateral PFC',
+        badge: 'ACA · Pial Arbor',
+        desc: 'Governs executive working memory, cognitive control, and goal maintenance. Task interruptions destabilize dlPFC maintenance and trigger the 47-second attention trap.'
+      },
+      parietal: {
+        title: 'Parietal Lobe & Somatosensory Crown',
+        badge: 'MCA / ACA Watershed',
+        desc: 'Integrates spatial coordinates, tactile sensation, and attentional orienting across dorsal and ventral parietal streams.'
+      },
+      temporal: {
+        title: 'Temporal Lobe & Medial Limbic Interface',
+        badge: 'MCA · Temporal Branches',
+        desc: 'Supports auditory processing, semantic memory encoding, and emotional salience coupling with adjacent limbic structures.'
+      },
+      occipital: {
+        title: 'Occipital Lobe & Striate Visual Cortex',
+        badge: 'PCA · Calcarine Artery',
+        desc: 'Processes early visual contrast, edge orientation, and motion before routing features forward along dorsal and ventral pathways.'
+      },
+      limbic: {
+        title: 'Limbic Hub, Thalamus & Amygdalae',
+        badge: 'Choroidal / PCA Perforators',
+        desc: 'Relays sensory/cortical traffic through the thalamus while amygdala nuclei flag sudden interruptions with rapid salience surges.'
+      },
+      cerebellum: {
+        title: 'Cerebellum & Foliated Hemispheres',
+        badge: 'SCA / AICA / PICA',
+        desc: 'Refines motor timing, predictive forward models, and cognitive-affective coordination across finely folded horizontal folia.'
+      },
+      brainstem: {
+        title: 'Brainstem (Midbrain, Pons & Medulla)',
+        badge: 'Basilar & Vertebral Trunk',
+        desc: 'Regulates autonomic homeostasis, arousal, cranial reflexes, and ascending/descending white-matter and vascular pathways.'
+      }
+    };
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toastEl = document.getElementById('obs-toast');
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. THREE.JS SCENE, LIGHTING & PROCEDURAL CORTICAL TEXTURES
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('observatory-canvas');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    const targetCamPos = new THREE.Vector3(0.45, 0.85, 5.4);
+    const currentLookAt = new THREE.Vector3(0.15, -0.15, 0.0);
+    const targetLookAt = new THREE.Vector3(0.15, -0.15, 0.0);
+    camera.position.copy(targetCamPos);
+    camera.lookAt(currentLookAt);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    // Studio & Subsurface Bounce Lighting
+    const hemiLight = new THREE.HemisphereLight(0xFFF7F9, 0xE2C4CC, 1.15);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xFFFDFC, 1.45);
+    keyLight.position.set(3.8, 5.6, 4.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xFFD6E0, 0.85);
+    rimLight.position.set(-4.2, 2.4, -3.6);
+    scene.add(rimLight);
+
+    const subSurfaceBounce = new THREE.PointLight(0xFF9EB5, 0.9, 7.5);
+    subSurfaceBounce.position.set(0, -0.3, 0.4);
+    scene.add(subSurfaceBounce);
+
+    function createCorticalProceduralMaps() {
+      const size = 256;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const cCtx = colorCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+
+      const cImg = cCtx.createImageData(size, size);
+      const bImg = bCtx.createImageData(size, size);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const u = (x / size) * Math.PI * 2;
+          const v = (y / size) * Math.PI * 2;
+          const microWave =
+            0.5 +
+            0.25 * Math.sin(u * 14 + Math.cos(v * 11)) +
+            0.25 * Math.cos(v * 17 - Math.sin(u * 9));
+          const vesselCapillary = Math.pow(
+            Math.max(0, Math.sin(u * 23 + v * 19 + Math.sin(u * 7) * 2.0)),
+            18
+          );
+
+          const idx = (y * size + x) * 4;
+          // Pale blush-pink pial surface with subtle micro-capillary tint
+          const r = Math.min(255, Math.round(248 + microWave * 7 + vesselCapillary * 6));
+          const g = Math.min(255, Math.round(212 + microWave * 14 - vesselCapillary * 48));
+          const b = Math.min(255, Math.round(222 + microWave * 12 - vesselCapillary * 42));
+
+          cImg.data[idx] = r;
+          cImg.data[idx + 1] = g;
+          cImg.data[idx + 2] = b;
+          cImg.data[idx + 3] = 255;
+
+          const hVal = Math.max(0, Math.min(255, Math.round(110 + microWave * 110 - vesselCapillary * 45)));
+          bImg.data[idx] = hVal;
+          bImg.data[idx + 1] = hVal;
+          bImg.data[idx + 2] = hVal;
+          bImg.data[idx + 3] = 255;
+        }
+      }
+
+      cCtx.putImageData(cImg, 0, 0);
+      bCtx.putImageData(bImg, 0, 0);
+
+      const mapTex = new THREE.CanvasTexture(colorCanvas);
+      mapTex.wrapS = mapTex.wrapT = THREE.RepeatWrapping;
+      mapTex.repeat.set(3, 3);
+
+      const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+      bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+      bumpTex.repeat.set(3, 3);
+
+      return { mapTex, bumpTex, normTex: bumpTex };
+    }
+
+    const corticalMaps = createCorticalProceduralMaps();
+
+    // -------------------------------------------------------------------------
+    // 3. SPECIMEN ROOT & BRAIN GROUP HIERARCHY
+    // -------------------------------------------------------------------------
+    const specimenRoot = new THREE.Group();
+    scene.add(specimenRoot);
+
+    const brainGroup = new THREE.Group();
+    specimenRoot.add(brainGroup);
+
+    // -------------------------------------------------------------------------
+    // 4. HIGH-RESOLUTION UNIFIED COHESIVE BRAIN GEOMETRY SCULPTOR
+    // -------------------------------------------------------------------------
+    // Evaluates a smooth, organic winding cortical fold field (gyri crowns ~1.0,
+    // deep sulci ~0.0) across the entire cerebrum so left/right hemispheres and
+    // neighboring regions form ONE cohesive, realistic brain without split halves.
+    function sampleCorticalFoldField(x, y, z) {
+      const warpX = x + 0.24 * Math.sin(y * 5.2 + z * 4.1) + 0.09 * Math.cos(z * 9.2 - y * 6.8);
+      const warpY = y + 0.22 * Math.cos(z * 5.4 - x * 4.6) + 0.08 * Math.sin(x * 8.4 + z * 7.6);
+      const warpZ = z + 0.24 * Math.sin(x * 5.1 + y * 4.8) + 0.09 * Math.cos(x * 8.9 - y * 8.0);
+
+      const ribbonA = 1.0 - Math.pow(Math.abs(Math.sin(warpX * 6.4 + warpZ * 5.0 + Math.cos(warpY * 4.2) * 1.25)), 0.54);
+      const ribbonB = 1.0 - Math.pow(Math.abs(Math.cos(warpY * 7.0 - warpX * 5.4 + Math.sin(warpZ * 5.1) * 1.2)), 0.58);
+      const secondaryFold = 0.5 + 0.5 * Math.sin(warpZ * 12.8 - warpX * 11.2 + warpY * 9.0);
+
+      const combined = Math.max(0, Math.min(1, ribbonA * 0.58 + ribbonB * 0.42 - (1.0 - secondaryFold) * 0.12));
+      return Math.pow(combined, 0.74);
+    }
+
+    // Sculpts a unified, natural cerebral silhouette with a subtle longitudinal fissure
+    // groove along the dorsal midline while keeping the hemispheres tightly joined
+    // and cohesive (never split into separate floating halves).
+    function sculptUnifiedCerebrum(geometry) {
+      const pos = geometry.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const v = new THREE.Vector3();
+
+      const crownColor = new THREE.Color(0xFCE4EA);
+      const midColor = new THREE.Color(0xF8D5DE);
+      const sulcusColor = new THREE.Color(0xC97286);
+      const tmpColor = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+
+        // Overall cranial-cerebral proportions: slightly wider than tall, elongated front-to-back
+        v.x *= 1.48;
+        v.y *= 1.04;
+        v.z *= 1.72;
+
+        // Plump frontal pole (+Z), arched parietal crown (+Y), lateral temporal fullness, occipital taper (-Z)
+        const antFactor = Math.max(0, v.z / 1.72);
+        const postFactor = Math.max(0, -v.z / 1.72);
+        v.y *= 1.0 + antFactor * 0.04 - postFactor * 0.08;
+        v.x *= 1.0 - postFactor * 0.14;
+
+        // Subtle inferior flattening above cerebellum & temporal base
+        if (v.y < -0.25) {
+          const lowT = Math.min(1, (-0.25 - v.y) / 0.85);
+          v.y += lowT * 0.14;
+          v.x *= 1.0 - lowT * 0.12;
+        }
+
+        // Sample continuous 3D gyri/sulci fold field across the unified brain
+        const fold = sampleCorticalFoldField(v.x * 0.88, v.y * 0.95, v.z * 0.85);
+
+        // Natural dorsal longitudinal fissure indentation near x = 0 and y > 0 (keeps hemispheres unified)
+        const absX = Math.abs(v.x);
+        const dorsalMask = Math.max(0, Math.min(1, (v.y + 0.25) / 1.1));
+        const fissureGroove = Math.exp(-Math.pow(absX / 0.11, 2)) * dorsalMask * 0.11;
+
+        const radialDisp = 0.92 + fold * 0.115 - fissureGroove;
+        v.multiplyScalar(radialDisp);
+
+        pos.setXYZ(i, v.x, v.y, v.z);
+
+        const foldShade = Math.max(0, Math.min(1, fold - fissureGroove * 2.2));
+        if (foldShade < 0.45) {
+          tmpColor.lerpColors(sulcusColor, midColor, foldShade / 0.45);
+        } else {
+          tmpColor.lerpColors(midColor, crownColor, (foldShade - 0.45) / 0.55);
+        }
+        colors[i * 3] = tmpColor.r;
+        colors[i * 3 + 1] = tmpColor.g;
+        colors[i * 3 + 2] = tmpColor.b;
+      }
+
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+
+    // Create Translucent Very Light-Pink Subsurface Material (Three.js r128 compatible)
+    function createTranslucentBrainMaterial(baseHex, opacityVal = 0.87) {
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: baseHex,
+        map: corticalMaps.mapTex,
+        normalMap: corticalMaps.normTex,
+        normalScale: new THREE.Vector2(0.95, 0.95),
+        bumpMap: corticalMaps.bumpTex,
+        bumpScale: 0.032,
+        vertexColors: true,
+        roughness: 0.22,
+        metalness: 0.0,
+        transmission: 0.47,
+        thickness: 1.75,
+        ior: 1.39,
+        clearcoat: 0.92,
+        clearcoatRoughness: 0.12,
+        sheen: new THREE.Color(0xFFEBF0),
+        transparent: true,
+        opacity: opacityVal
+      });
+
+      // Custom Fresnel Rim & Subsurface Translucency Shader Injection
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          `
+          vec3 viewDirW = normalize(vViewPosition);
+          float fresnelTerm = pow(1.0 - abs(dot(normal, viewDirW)), 2.5);
+          vec3 rimGlow = vec3(1.0, 0.86, 0.90) * fresnelTerm * 0.34;
+          gl_FragColor.rgb += rimGlow;
+          #include <dithering_fragment>
+          `
+        );
+      };
+
+      return mat;
+    }
+
+    // Store interactive organ meshes for raycasting, highlighting, and subtle dissection parting
+    const interactiveOrgans = [];
+    const organGroups = {};
+
+    // Build ONE unified, cohesive cerebral cortex mesh at (0, 0.34, 0.04) with
+    // region-aware raycast mapping so clicking/hovering inspects the exact lobe
+    // without splitting the brain into separate floating halves.
+    const cerebrumGroup = new THREE.Group();
+    brainGroup.add(cerebrumGroup);
+    organGroups['frontal'] = cerebrumGroup;
+    organGroups['parietal'] = cerebrumGroup;
+    organGroups['temporal'] = cerebrumGroup;
+    organGroups['occipital'] = cerebrumGroup;
+
+    const unifiedCerebrumGeom = new THREE.SphereGeometry(1, 160, 120);
+    sculptUnifiedCerebrum(unifiedCerebrumGeom);
+    unifiedCerebrumGeom.scale(1.34, 1.34, 1.34);
+    const unifiedCerebrumMat = createTranslucentBrainMaterial(0xF8D5DE, 0.87);
+    const cerebrumPos = new THREE.Vector3(0, 0.44, 0.05);
+    const cerebrumMesh = new THREE.Mesh(unifiedCerebrumGeom, unifiedCerebrumMat);
+    cerebrumMesh.position.copy(cerebrumPos);
+    cerebrumMesh.castShadow = true;
+    cerebrumMesh.receiveShadow = true;
+    cerebrumMesh.userData = {
+      organKey: 'frontal',
+      basePos: cerebrumPos.clone(),
+      explodeDir: new THREE.Vector3(0, 0.22, 0),
+      baseColor: new THREE.Color(0xF8D5DE),
+      baseOpacity: 0.87,
+      isUnifiedCerebrum: true
+    };
+    cerebrumGroup.add(cerebrumMesh);
+    interactiveOrgans.push(cerebrumMesh);
+
+    function inferCerebralRegionFromPoint(worldPt) {
+      const localPt = cerebrumMesh.worldToLocal(worldPt.clone());
+      if (localPt.y < -0.22 && Math.abs(localPt.x) > 0.45) {
+        return 'temporal';
+      }
+      if (localPt.z > 0.36) {
+        return 'frontal';
+      }
+      if (localPt.z < -0.88) {
+        return 'occipital';
+      }
+      return 'parietal';
+    }
+
+    // Subcortical Limbic Structures (Corpus Callosum, Thalamus, Amygdalae)
+    const limbicGroup = new THREE.Group();
+    brainGroup.add(limbicGroup);
+    organGroups['limbic'] = limbicGroup;
+
+    const ccCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.22, 0.85),
+      new THREE.Vector3(0, 0.48, 0.45),
+      new THREE.Vector3(0, 0.50, -0.15),
+      new THREE.Vector3(0, 0.28, -0.68)
+    ]);
+    const ccGeom = new THREE.TubeGeometry(ccCurve, 36, 0.16, 18, false);
+    ccGeom.scale(1.65, 0.65, 1.0);
+    const ccMat = new THREE.MeshPhysicalMaterial({
+      color: 0xFFEFF3,
+      roughness: 0.22,
+      transmission: 0.3,
+      transparent: true,
+      opacity: 0.92
+    });
+    const ccMesh = new THREE.Mesh(ccGeom, ccMat);
+    ccMesh.userData = {
+      organKey: 'limbic',
+      basePos: new THREE.Vector3(0, 0, 0),
+      explodeDir: new THREE.Vector3(0, 0.18, 0),
+      baseColor: new THREE.Color(0xFFEFF3),
+      baseOpacity: 0.92
+    };
+    limbicGroup.add(ccMesh);
+    interactiveOrgans.push(ccMesh);
+
+    [-0.26, 0.26].forEach((tx) => {
+      const thalGeom = new THREE.SphereGeometry(0.30, 36, 28);
+      thalGeom.scale(0.85, 0.92, 1.35);
+      const thalMat = new THREE.MeshPhysicalMaterial({
+        color: 0xE88D9E,
+        emissive: 0x9E3B50,
+        emissiveIntensity: 0.22,
+        roughness: 0.24,
+        transparent: true,
+        opacity: 0.94
+      });
+      const thal = new THREE.Mesh(thalGeom, thalMat);
+      thal.position.set(tx, 0.04, 0.05);
+      thal.userData = {
+        organKey: 'limbic',
+        basePos: thal.position.clone(),
+        explodeDir: new THREE.Vector3(tx * 0.45, 0.12, 0),
+        baseColor: new THREE.Color(0xE88D9E),
+        baseOpacity: 0.94
+      };
+      limbicGroup.add(thal);
+      interactiveOrgans.push(thal);
+    });
+
+    const amygdalaMeshes = [];
+    [-0.54, 0.54].forEach((ax) => {
+      const amygGeom = new THREE.SphereGeometry(0.18, 28, 22);
+      amygGeom.scale(0.9, 0.85, 1.25);
+      const amygMat = new THREE.MeshStandardMaterial({
+        color: 0xD9381E,
+        emissive: 0xD9381E,
+        emissiveIntensity: 0.32,
+        roughness: 0.25
+      });
+      const amyg = new THREE.Mesh(amygGeom, amygMat);
+      amyg.position.set(ax, -0.34, 0.42);
+      amyg.userData = {
+        organKey: 'limbic',
+        basePos: amyg.position.clone(),
+        explodeDir: new THREE.Vector3(ax * 0.45, -0.14, 0.14),
+        baseColor: new THREE.Color(0xD9381E),
+        baseOpacity: 1.0
+      };
+      limbicGroup.add(amyg);
+      interactiveOrgans.push(amyg);
+      amygdalaMeshes.push(amyg);
+    });
+
+    // Cerebellum (Finely striated horizontally foliated body tucked cleanly beneath posterior cerebrum)
+    const cerebGroup = new THREE.Group();
+    brainGroup.add(cerebGroup);
+    organGroups['cerebellum'] = cerebGroup;
+
+    const cerebGeom = new THREE.SphereGeometry(0.54, 128, 96);
+    const cPos = cerebGeom.attributes.position;
+    for (let i = 0; i < cPos.count; i++) {
+      const x = cPos.getX(i);
+      const y = cPos.getY(i);
+      const z = cPos.getZ(i);
+      const curvePhase = y * 64.0 + Math.sin(x * 7.5 + z * 5.0) * 0.55;
+      const foliaRidge = Math.pow(Math.abs(Math.sin(curvePhase)), 0.55);
+      const striation = 0.955 + foliaRidge * 0.065;
+      // Gentle vermis indentation along midline
+      const vermisGroove = Math.exp(-Math.pow(x / 0.11, 2)) * 0.06;
+      const rScale = striation - vermisGroove;
+      cPos.setXYZ(i, x * rScale, y * rScale, z * rScale);
+    }
+    cerebGeom.computeVertexNormals();
+    cerebGeom.scale(1.42, 0.68, 1.0);
+
+    const cMat = new THREE.MeshPhysicalMaterial({
+      color: 0xF5C6D1,
+      normalMap: corticalMaps.normTex,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughness: 0.26,
+      transmission: 0.43,
+      thickness: 1.15,
+      ior: 1.39,
+      clearcoat: 0.82,
+      clearcoatRoughness: 0.15,
+      transparent: true,
+      opacity: 0.87
+    });
+    const cerebPos = new THREE.Vector3(0, -0.72, -1.08);
+    const cerebMesh = new THREE.Mesh(cerebGeom, cMat);
+    cerebMesh.position.copy(cerebPos);
+    cerebMesh.castShadow = true;
+    cerebMesh.receiveShadow = true;
+    cerebMesh.userData = {
+      organKey: 'cerebellum',
+      basePos: cerebPos.clone(),
+      explodeDir: new THREE.Vector3(0, -0.32, -0.38),
+      baseColor: new THREE.Color(0xF5C6D1),
+      baseOpacity: 0.87
+    };
+    cerebGroup.add(cerebMesh);
+    interactiveOrgans.push(cerebMesh);
+
+    // Brainstem (Sculpted Midbrain, Pons bulge & Medulla Oblongata)
+    const stemGroup = new THREE.Group();
+    brainGroup.add(stemGroup);
+    organGroups['brainstem'] = stemGroup;
+
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.05, -0.06),
+      new THREE.Vector3(0, -0.65, -0.24),
+      new THREE.Vector3(0, -1.35, -0.44),
+      new THREE.Vector3(0, -2.02, -0.58)
+    ]);
+    const stemGeom = new THREE.TubeGeometry(stemCurve, 48, 0.31, 28, false);
+    const sPos = stemGeom.attributes.position;
+    for (let i = 0; i < sPos.count; i++) {
+      const y = sPos.getY(i);
+      const z = sPos.getZ(i);
+      const ponsFactor = Math.exp(-Math.pow((y + 0.72) / 0.28, 2));
+      sPos.setX(i, sPos.getX(i) * (1.0 + ponsFactor * 0.28));
+      sPos.setZ(i, z + ponsFactor * 0.14);
+    }
+    stemGeom.computeVertexNormals();
+
+    const stemMat = new THREE.MeshPhysicalMaterial({
+      color: 0xF7D0D9,
+      roughness: 0.25,
+      transmission: 0.40,
+      thickness: 0.9,
+      ior: 1.39,
+      clearcoat: 0.78,
+      transparent: true,
+      opacity: 0.87
+    });
+    const stemMesh = new THREE.Mesh(stemGeom, stemMat);
+    stemMesh.userData = {
+      organKey: 'brainstem',
+      basePos: new THREE.Vector3(0, 0, 0),
+      explodeDir: new THREE.Vector3(0, -0.95, -0.25),
+      baseColor: new THREE.Color(0xF7D0D9),
+      baseOpacity: 0.87
+    };
+    stemGroup.add(stemMesh);
+    interactiveOrgans.push(stemMesh);
+
+    // -------------------------------------------------------------------------
+    // 5. REALISTIC BRANCHING VASCULATURE, PIAL ARBORS & HEMODYNAMIC FLOW
+    // -------------------------------------------------------------------------
+    const vasculatureGroup = new THREE.Group();
+    brainGroup.add(vasculatureGroup);
+
+    const vesselMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xC92316,
+      emissive: 0x7A1109,
+      emissiveIntensity: 0.35,
+      roughness: 0.28,
+      clearcoat: 0.7,
+      transparent: true,
+      opacity: 0.86
+    });
+
+    const pialArterioleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xE03B28,
+      emissive: 0x8F1D10,
+      emissiveIntensity: 0.28,
+      roughness: 0.32,
+      transparent: true,
+      opacity: 0.78
+    });
+
+    const venousMat = new THREE.MeshPhysicalMaterial({
+      color: 0x6D3B6E,
+      emissive: 0x2A142B,
+      emissiveIntensity: 0.2,
+      roughness: 0.36,
+      transparent: true,
+      opacity: 0.68
+    });
+
+    function createTaperedVessel(points, rStart, rEnd, tubularSegments = 48, matRef = vesselMaterial) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geom = new THREE.TubeGeometry(curve, tubularSegments, 1.0, 12, false);
+      const pos = geom.attributes.position;
+      const center = new THREE.Vector3();
+      const v = new THREE.Vector3();
+
+      for (let i = 0; i < pos.count; i++) {
+        const ringIdx = Math.floor(i / 13);
+        const t = Math.min(1, ringIdx / tubularSegments);
+        curve.getPointAt(t, center);
+        v.fromBufferAttribute(pos, i);
+        const radius = rStart * (1.0 - t) + rEnd * t;
+        v.sub(center).multiplyScalar(radius).add(center);
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      geom.computeVertexNormals();
+      const mesh = new THREE.Mesh(geom, matRef);
+      vasculatureGroup.add(mesh);
+      return curve;
+    }
+
+    const vesselCurves = [];
+
+    [-1, 1].forEach((side) => {
+      // Anterior Cerebral Artery (ACA)
+      const acaCurve = createTaperedVessel([
+        new THREE.Vector3(side * 0.30, -1.85, 0.16),
+        new THREE.Vector3(side * 0.26, -0.75, 0.30),
+        new THREE.Vector3(side * 0.18, 0.15, 0.62),
+        new THREE.Vector3(side * 0.16, 0.92, 1.35),
+        new THREE.Vector3(side * 0.28, 1.24, 0.52),
+        new THREE.Vector3(side * 0.24, 1.45, -0.25)
+      ], 0.042, 0.011, 56, vesselMaterial);
+      vesselCurves.push(acaCurve);
+
+      vesselCurves.push(createTaperedVessel([
+        new THREE.Vector3(side * 0.18, 0.55, 1.05),
+        new THREE.Vector3(side * 0.52, 0.78, 1.52),
+        new THREE.Vector3(side * 0.88, 0.52, 1.72)
+      ], 0.022, 0.007, 28, pialArterioleMat));
+
+      vesselCurves.push(createTaperedVessel([
+        new THREE.Vector3(side * 0.26, 1.18, 0.58),
+        new THREE.Vector3(side * 0.78, 1.36, 0.42),
+        new THREE.Vector3(side * 1.24, 1.08, 0.15)
+      ], 0.021, 0.007, 28, pialArterioleMat));
+
+      // Middle Cerebral Artery (MCA)
+      const mcaCurve = createTaperedVessel([
+        new THREE.Vector3(side * 0.28, -0.45, 0.32),
+        new THREE.Vector3(side * 0.86, -0.16, 0.42),
+        new THREE.Vector3(side * 1.32, 0.24, 0.22),
+        new THREE.Vector3(side * 1.38, 0.72, -0.32),
+        new THREE.Vector3(side * 1.05, 1.15, -0.82)
+      ], 0.040, 0.010, 56, vesselMaterial);
+      vesselCurves.push(mcaCurve);
+
+      vesselCurves.push(createTaperedVessel([
+        new THREE.Vector3(side * 1.18, 0.05, 0.28),
+        new THREE.Vector3(side * 1.44, -0.32, 0.52),
+        new THREE.Vector3(side * 1.22, -0.64, 0.82)
+      ], 0.022, 0.007, 28, pialArterioleMat));
+
+      vesselCurves.push(createTaperedVessel([
+        new THREE.Vector3(side * 1.35, 0.52, -0.12),
+        new THREE.Vector3(side * 1.36, 0.88, 0.35),
+        new THREE.Vector3(side * 1.08, 1.22, 0.68)
+      ], 0.020, 0.007, 28, pialArterioleMat));
+
+      // Posterior Cerebral Artery (PCA)
+      const pcaCurve = createTaperedVessel([
+        new THREE.Vector3(side * 0.08, -0.75, -0.24),
+        new THREE.Vector3(side * 0.46, -0.18, -0.66),
+        new THREE.Vector3(side * 0.78, 0.22, -1.25),
+        new THREE.Vector3(side * 0.64, 0.45, -1.85)
+      ], 0.032, 0.009, 44, vesselMaterial);
+      vesselCurves.push(pcaCurve);
+
+      // Bridging / Superior Sagittal Cortical Vein
+      createTaperedVessel([
+        new THREE.Vector3(side * 0.95, 1.18, -0.45),
+        new THREE.Vector3(side * 0.42, 1.46, -0.28),
+        new THREE.Vector3(side * 0.06, 1.56, -0.15),
+        new THREE.Vector3(side * 0.05, 1.48, -1.25)
+      ], 0.024, 0.032, 40, venousMat);
+    });
+
+    // Basilar Trunk
+    vesselCurves.push(createTaperedVessel([
+      new THREE.Vector3(0, -1.88, -0.34),
+      new THREE.Vector3(0, -1.25, -0.24),
+      new THREE.Vector3(0, -0.72, -0.22)
+    ], 0.044, 0.032, 28, vesselMaterial));
+
+    // Pulsing Hemodynamic Erythrocyte Packets
+    const bloodParticleCount = 240;
+    const bloodGeom = new THREE.SphereGeometry(0.028, 10, 10);
+    bloodGeom.scale(1.35, 0.85, 1.0);
+    const bloodParticles = [];
+
+    for (let i = 0; i < bloodParticleCount; i++) {
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xFF3B24 });
+      const mesh = new THREE.Mesh(bloodGeom, pMat);
+      vasculatureGroup.add(mesh);
+      bloodParticles.push({
+        mesh,
+        mat: pMat,
+        curveIndex: i % vesselCurves.length,
+        t: i / bloodParticleCount,
+        speed: 0.16 + (i % 9) * 0.016,
+        phaseOffset: (i * 0.37) % (Math.PI * 2)
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. REALISTIC PYRAMIDAL / MULTIPOLAR NEURONS, DENDRITIC TREES & AXON TRACTS
+    // -------------------------------------------------------------------------
+    const tractsGroup = new THREE.Group();
+    brainGroup.add(tractsGroup);
+
+    const neuronSomaMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3B82F6,
+      emissive: 0x1D4ED8,
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+      clearcoat: 0.8
+    });
+
+    const dendriteMat = new THREE.MeshStandardMaterial({
+      color: 0x60A5FA,
+      emissive: 0x1E3A8A,
+      emissiveIntensity: 0.25,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0.72
+    });
+
+    const myelinatedAxonMat = new THREE.MeshStandardMaterial({
+      color: 0x93C5FD,
+      emissive: 0x1D63DC,
+      emissiveIntensity: 0.22,
+      roughness: 0.28,
+      transparent: true,
+      opacity: 0.55
+    });
+
+    const tractCurves = [];
+    const neuronHubs = [];
+
+    const neuronSpecs = [
+      { pos: new THREE.Vector3(-0.62, 0.72, 1.18), dir: new THREE.Vector3(0.25, -0.35, -0.85), organ: 'frontal' },
+      { pos: new THREE.Vector3(0.62, 0.72, 1.18), dir: new THREE.Vector3(-0.25, -0.35, -0.85), organ: 'frontal' },
+      { pos: new THREE.Vector3(-0.76, 0.94, -0.25), dir: new THREE.Vector3(0.35, -0.55, 0.65), organ: 'parietal' },
+      { pos: new THREE.Vector3(0.76, 0.94, -0.25), dir: new THREE.Vector3(-0.35, -0.55, 0.65), organ: 'parietal' },
+      { pos: new THREE.Vector3(-1.05, -0.24, 0.28), dir: new THREE.Vector3(0.65, 0.25, -0.25), organ: 'temporal' },
+      { pos: new THREE.Vector3(1.05, -0.24, 0.28), dir: new THREE.Vector3(-0.65, 0.25, -0.25), organ: 'temporal' },
+      { pos: new THREE.Vector3(-0.56, 0.22, -1.32), dir: new THREE.Vector3(0.35, 0.15, 0.85), organ: 'occipital' },
+      { pos: new THREE.Vector3(0.56, 0.22, -1.32), dir: new THREE.Vector3(-0.35, 0.15, 0.85), organ: 'occipital' }
+    ];
+
+    neuronSpecs.forEach((spec, idx) => {
+      const nGroup = new THREE.Group();
+      nGroup.position.copy(spec.pos);
+
+      const somaGeom = new THREE.ConeGeometry(0.068, 0.13, 12);
+      somaGeom.rotateX(Math.PI * 0.5);
+      const soma = new THREE.Mesh(somaGeom, neuronSomaMat);
+      soma.lookAt(spec.pos.clone().add(spec.dir));
+      nGroup.add(soma);
+
+      for (let b = 0; b < 5; b++) {
+        const angle = (b / 5) * Math.PI * 2 + idx * 0.6;
+        const spread = 0.18 + (b % 2) * 0.06;
+        const p0 = new THREE.Vector3(0, 0, 0);
+        const p1 = new THREE.Vector3(
+          Math.cos(angle) * spread * 0.55,
+          Math.sin(angle) * spread * 0.55,
+          (b % 2 === 0 ? 1 : -1) * 0.08
+        );
+        const p2 = new THREE.Vector3(
+          Math.cos(angle) * spread,
+          Math.sin(angle) * spread,
+          Math.cos(angle * 2) * 0.11
+        );
+        const p3 = new THREE.Vector3(
+          Math.cos(angle + 0.22) * spread * 1.28,
+          Math.sin(angle - 0.18) * spread * 1.28,
+          Math.sin(angle * 2) * 0.14
+        );
+        const dCurve = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+        const dMesh = new THREE.Mesh(new THREE.TubeGeometry(dCurve, 14, 0.008, 6, false), dendriteMat);
+        nGroup.add(dMesh);
+      }
+
+      tractsGroup.add(nGroup);
+      neuronHubs.push({ group: nGroup, soma, basePos: spec.pos.clone(), organ: spec.organ });
+    });
+
+    const axonBundleDefs = [
+      [
+        new THREE.Vector3(-0.62, 0.72, 1.18),
+        new THREE.Vector3(-0.46, 0.54, 0.62),
+        new THREE.Vector3(-0.28, 0.08, 0.05),
+        new THREE.Vector3(-0.54, -0.34, 0.42)
+      ],
+      [
+        new THREE.Vector3(0.62, 0.72, 1.18),
+        new THREE.Vector3(0.46, 0.54, 0.62),
+        new THREE.Vector3(0.28, 0.08, 0.05),
+        new THREE.Vector3(0.54, -0.34, 0.42)
+      ],
+      [
+        new THREE.Vector3(-0.92, 0.50, 0.35),
+        new THREE.Vector3(-0.36, 0.42, 0.35),
+        new THREE.Vector3(0.36, 0.42, 0.35),
+        new THREE.Vector3(0.92, 0.50, 0.35)
+      ],
+      [
+        new THREE.Vector3(-0.62, 0.72, 1.18),
+        new THREE.Vector3(-0.76, 0.94, -0.25),
+        new THREE.Vector3(-0.56, 0.22, -1.32)
+      ],
+      [
+        new THREE.Vector3(0.62, 0.72, 1.18),
+        new THREE.Vector3(0.76, 0.94, -0.25),
+        new THREE.Vector3(0.56, 0.22, -1.32)
+      ],
+      [
+        new THREE.Vector3(-1.05, -0.24, 0.28),
+        new THREE.Vector3(-0.72, -0.14, 0.36),
+        new THREE.Vector3(-0.28, 0.08, 0.05)
+      ],
+      [
+        new THREE.Vector3(1.05, -0.24, 0.28),
+        new THREE.Vector3(0.72, -0.14, 0.36),
+        new THREE.Vector3(0.28, 0.08, 0.05)
+      ]
+    ];
+
+    axonBundleDefs.forEach((pts) => {
+      const curve = new THREE.CatmullRomCurve3(pts);
+      tractCurves.push(curve);
+      const bundleTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, 0.014, 8, false), myelinatedAxonMat);
+      tractsGroup.add(bundleTube);
+    });
+
+    const pulseCount = 140;
+    const pulseGeom = new THREE.SphereGeometry(0.028, 10, 10);
+    pulseGeom.scale(1.5, 0.85, 0.85);
+    const pulseMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8 });
+    const synapticPulses = [];
+
+    for (let i = 0; i < pulseCount; i++) {
+      const mesh = new THREE.Mesh(pulseGeom, pulseMat);
+      tractsGroup.add(mesh);
+      synapticPulses.push({
+        mesh,
+        curveIndex: i % tractCurves.length,
+        t: Math.random(),
+        speed: 0.26 + (i % 8) * 0.032
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. EARTH ELECTRODYNAMIC SCHUMANN RESONANCE FIELD RINGS (CHAPTER 03)
+    // -------------------------------------------------------------------------
+    const earthFieldGroup = new THREE.Group();
+    specimenRoot.add(earthFieldGroup);
+
+    const fieldRings = [];
+    for (let i = 0; i < 6; i++) {
+      const radius = 2.35 + i * 0.28;
+      const ringGeom = new THREE.TorusGeometry(radius, 0.008, 8, 96);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xC88A1E,
+        transparent: true,
+        opacity: 0.0
+      });
+      const ring = new THREE.Mesh(ringGeom, ringMat);
+      ring.rotation.x = Math.PI * 0.42 + (i % 2 === 0 ? 0.14 : -0.14);
+      ring.rotation.y = i * 0.35;
+      earthFieldGroup.add(ring);
+      fieldRings.push(ring);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. NEUROSONICS 13-PROTOFILAMENT MICROTUBULE & CAVITATION LATTICE (CHAPTER 04)
+    // -------------------------------------------------------------------------
+    const microtubuleGroup = new THREE.Group();
+    microtubuleGroup.position.set(0, 0.35, 0.55);
+    microtubuleGroup.scale.setScalar(0.001);
+    microtubuleGroup.visible = false;
+    specimenRoot.add(microtubuleGroup);
+
+    const protofilaments = 13;
+    const ringsCount = 18;
+    const mtRadius = 0.64;
+
+    const dimerGeom = new THREE.CylinderGeometry(0.088, 0.088, 0.175, 16);
+    dimerGeom.scale(1.0, 1.0, 0.85);
+
+    const alphaMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2563EB,
+      emissive: 0x0F2966,
+      emissiveIntensity: 0.25,
+      roughness: 0.2,
+      clearcoat: 0.85,
+      transmission: 0.3,
+      transparent: true,
+      opacity: 0.92
+    });
+    const betaMat = new THREE.MeshPhysicalMaterial({
+      color: 0xFAD6DE,
+      emissive: 0x7A3848,
+      emissiveIntensity: 0.15,
+      roughness: 0.22,
+      clearcoat: 0.85,
+      transparent: true,
+      opacity: 0.94
+    });
+
+    const tubulinDimers = [];
+    for (let r = 0; r < ringsCount; r++) {
+      const y = (r - ringsCount / 2) * 0.195;
+      const helixShift = r * ((Math.PI * 2) / protofilaments) * 1.15;
+      for (let p = 0; p < protofilaments; p++) {
+        const angle = (p / protofilaments) * Math.PI * 2 + helixShift;
+        const dimer = new THREE.Mesh(dimerGeom, (r + p) % 2 === 0 ? alphaMat : betaMat);
+        dimer.position.set(Math.cos(angle) * mtRadius, y, Math.sin(angle) * mtRadius);
+        dimer.rotation.y = -angle;
+        dimer.rotation.z = Math.PI * 0.5;
+        dimer.userData = { baseRadius: mtRadius, angle, baseY: y };
+        microtubuleGroup.add(dimer);
+        tubulinDimers.push(dimer);
+      }
+    }
+
+    const acousticWaveRings = [];
+    for (let w = 0; w < 5; w++) {
+      const wGeom = new THREE.TorusGeometry(0.95 + w * 0.18, 0.009, 10, 72);
+      const wMat = new THREE.MeshBasicMaterial({
+        color: 0x38BDF8,
+        transparent: true,
+        opacity: 0.22 - w * 0.03
+      });
+      const wRing = new THREE.Mesh(wGeom, wMat);
+      wRing.rotation.x = Math.PI * 0.5;
+      wRing.position.y = (w - 2) * 0.55;
+      microtubuleGroup.add(wRing);
+      acousticWaveRings.push({ mesh: wRing, baseY: wRing.position.y, idx: w });
+    }
+
+    const cavitationCoreGeom = new THREE.SphereGeometry(0.22, 32, 24);
+    const cavitationCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x93C5FD,
+      transparent: true,
+      opacity: 0.35
+    });
+    const cavitationCore = new THREE.Mesh(cavitationCoreGeom, cavitationCoreMat);
+    microtubuleGroup.add(cavitationCore);
+
+    const photonCount = 48;
+    const photonGeom = new THREE.SphereGeometry(0.022, 8, 8);
+    const photonMat = new THREE.MeshBasicMaterial({
+      color: 0xE0F2FE,
+      transparent: true,
+      opacity: 0.0
+    });
+    const sonoluminescentPhotons = [];
+    for (let i = 0; i < photonCount; i++) {
+      const pMesh = new THREE.Mesh(photonGeom, photonMat);
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const dir = new THREE.Vector3(
+        Math.sin(phi) * Math.cos(theta),
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(theta)
+      );
+      microtubuleGroup.add(pMesh);
+      sonoluminescentPhotons.push({
+        mesh: pMesh,
+        dir,
+        speed: 0.6 + Math.random() * 1.4,
+        phase: Math.random()
+      });
+    }
+
+    const cavitationGlowLight = new THREE.PointLight(0x60A5FA, 0, 9);
+    microtubuleGroup.add(cavitationGlowLight);
+
+    // -------------------------------------------------------------------------
+    // 9. INTERACTIVE ORBIT CONTROLS, RAYCASTING & SPATIAL LABELS
+    // -------------------------------------------------------------------------
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let rotVel = { x: 0.0018, y: 0.0025 };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(-99, -99);
+    const hoverTag = document.getElementById('spatial-hover-tag');
+
+    function selectOrgan(key) {
+      if (!organMetadata[key]) return;
+      state.selectedOrgan = key;
+      const info = organMetadata[key];
+      const titleEl = document.getElementById('organ-inspector-title');
+      const badgeEl = document.getElementById('organ-vascular-badge');
+      const descEl = document.getElementById('organ-inspector-desc');
+      if (titleEl) titleEl.textContent = info.title;
+      if (badgeEl) badgeEl.textContent = info.badge;
+      if (descEl) descEl.textContent = info.desc;
+
+      document.querySelectorAll('.organ-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-select-organ') === key;
+        btn.className = active
+          ? 'organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413] text-white cursor-pointer'
+          : 'organ-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 cursor-pointer';
+      });
+    }
+
+    document.querySelectorAll('.organ-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectOrgan(btn.getAttribute('data-select-organ'));
+      });
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevPointer = { x: e.clientX, y: e.clientY };
+      rotVel = { x: 0, y: 0 };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (isDragging) {
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+
+        specimenRoot.rotation.y += dx * 0.0065;
+        specimenRoot.rotation.x = Math.max(
+          -1.15,
+          Math.min(1.15, specimenRoot.rotation.x + dy * 0.0055)
+        );
+        rotVel = { x: dy * 0.0012, y: dx * 0.0015 };
+      }
+
+      // Raycast hover label for brain structures
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveOrgans, false);
+      if (hits.length > 0 && state.showCortex && state.activeChapter !== 3) {
+        const hitObj = hits[0].object;
+        const hitOrgan = hitObj.userData.isUnifiedCerebrum
+          ? inferCerebralRegionFromPoint(hits[0].point)
+          : hitObj.userData.organKey;
+        const meta = organMetadata[hitOrgan];
+        if (meta && hoverTag) {
+          hoverTag.textContent = meta.title;
+          hoverTag.style.left = `${e.clientX}px`;
+          hoverTag.style.top = `${e.clientY}px`;
+          hoverTag.style.opacity = '1';
+        }
+      } else if (hoverTag) {
+        hoverTag.style.opacity = '0';
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const dx = Math.abs(e.clientX - prevPointer.x);
+      const dy = Math.abs(e.clientY - prevPointer.y);
+      if (dx > 6 || dy > 6) return;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveOrgans, false);
+      if (hits.length > 0 && state.showCortex) {
+        const hitObj = hits[0].object;
+        const key = hitObj.userData.isUnifiedCerebrum
+          ? inferCerebralRegionFromPoint(hits[0].point)
+          : hitObj.userData.organKey;
+        selectOrgan(key);
+        showToast(`Inspected: ${organMetadata[key].title}`);
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 10. SCROLLYTELLING CHAPTER OBSERVER, UI CONTROLS & SHORTCUTS
+    // -------------------------------------------------------------------------
+    function updateChapterUI(chapIdx) {
+      state.activeChapter = chapIdx;
+      document.querySelectorAll('.chap-nav-btn').forEach((btn, idx) => {
+        if (idx === chapIdx) {
+          btn.className = 'chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#151413] text-white';
+        } else {
+          btn.className = 'chap-nav-btn px-3 py-1.5 rounded-full text-xs font-medium transition text-[#5C5852] hover:text-[#151413]';
+        }
+      });
+
+      if (chapIdx === 0) {
+        targetCamPos.set(0.45, 0.85, 5.4);
+        targetLookAt.set(0.15, -0.15, 0.0);
+      } else if (chapIdx === 1) {
+        targetCamPos.set(0.85, 0.25, 4.75);
+        targetLookAt.set(0.0, -0.05, 0.25);
+      } else if (chapIdx === 2) {
+        targetCamPos.set(0.0, 2.2, 6.2);
+        targetLookAt.set(0.0, 0.0, 0.0);
+      } else if (chapIdx === 3) {
+        targetCamPos.set(0.0, 0.55, 2.65);
+        targetLookAt.set(0.0, 0.35, 0.55);
+      }
+    }
+
+    const chapterSections = document.querySelectorAll('.chapter-section');
+    const chapterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-chapter'));
+            updateChapterUI(idx);
+          }
+        });
+      },
+      { threshold: 0.45 }
+    );
+    chapterSections.forEach((sec) => chapterObserver.observe(sec));
+
+    document.querySelectorAll('[data-goto-chapter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-goto-chapter'));
+        const el = document.getElementById(`chapter-${idx}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Monograph Filter Tabs & "Simulate in 3D Brain" Jump Buttons
+    document.querySelectorAll('[data-article-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const target = tabBtn.getAttribute('data-article-tab');
+        document.querySelectorAll('[data-article-tab]').forEach((b) => {
+          const active = b.getAttribute('data-article-tab') === target;
+          b.className = active
+            ? 'article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413] text-white transition cursor-pointer'
+            : 'article-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#151413]/8 text-[#151413] hover:bg-[#151413]/15 transition cursor-pointer';
+        });
+
+        document.querySelectorAll('.monograph-card').forEach((card) => {
+          if (target === 'all' || card.id === target) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-launch-sim]').forEach((simBtn) => {
+      simBtn.addEventListener('click', () => {
+        const chapIdx = Number(simBtn.getAttribute('data-launch-sim'));
+        const chapEl = document.getElementById(`chapter-${chapIdx}`);
+        if (chapEl) {
+          chapEl.scrollIntoView({ behavior: 'smooth' });
+          if (chapIdx === 1) {
+            state.isInterrupted = true;
+            state.trapTimer = 47.0;
+            syncInterruptionUI();
+          } else if (chapIdx === 3) {
+            state.cavitationEnergy = 1.0;
+          }
+        }
+      });
+    });
+
+    // Minimize / Restore Narrative Card Panel
+    const narrativeContainer = document.getElementById('narrative-panels-container');
+    const narrativeRestoreWrap = document.getElementById('narrative-restore-wrap');
+
+    document.querySelectorAll('[data-minimize-narrative]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (narrativeContainer) narrativeContainer.classList.add('hidden');
+        if (narrativeRestoreWrap) narrativeRestoreWrap.classList.remove('hidden');
+      });
+    });
+
+    const restoreNarrativeBtn = document.getElementById('btn-restore-narrative');
+    if (restoreNarrativeBtn) {
+      restoreNarrativeBtn.addEventListener('click', () => {
+        if (narrativeContainer) narrativeContainer.classList.remove('hidden');
+        if (narrativeRestoreWrap) narrativeRestoreWrap.classList.add('hidden');
+      });
+    }
+
+    // Minimize / Restore Dissection & Telemetry Dock
+    const dockExpanded = document.getElementById('telemetry-dock-expanded');
+    const dockMinimized = document.getElementById('telemetry-dock-minimized');
+    const btnMinimizeDock = document.getElementById('btn-minimize-dock');
+    const btnRestoreDock = document.getElementById('btn-restore-dock');
+
+    if (btnMinimizeDock) {
+      btnMinimizeDock.addEventListener('click', () => {
+        if (dockExpanded) dockExpanded.classList.add('hidden');
+        if (dockMinimized) dockMinimized.classList.remove('hidden');
+      });
+    }
+    if (btnRestoreDock) {
+      btnRestoreDock.addEventListener('click', () => {
+        if (dockExpanded) dockExpanded.classList.remove('hidden');
+        if (dockMinimized) dockMinimized.classList.add('hidden');
+      });
+    }
+
+    // Full Brain View Toggle ('H')
+    function toggleFullBrainView() {
+      state.fullBrainMode = !state.fullBrainMode;
+      document.body.classList.toggle('full-brain-mode', state.fullBrainMode);
+      const labelEl = document.getElementById('full-brain-label');
+      if (labelEl) {
+        labelEl.textContent = state.fullBrainMode ? 'Show UI' : 'Full Brain';
+      }
+      if (state.fullBrainMode) {
+        targetCamPos.set(0.0, 0.75, 5.2);
+        targetLookAt.set(0.0, -0.1, 0.0);
+        showToast('Full Brain View active — drag to orbit, press H to restore UI');
+      } else {
+        updateChapterUI(state.activeChapter);
+      }
+    }
+
+    const fullBrainToggleBtn = document.getElementById('full-brain-toggle');
+    if (fullBrainToggleBtn) {
+      fullBrainToggleBtn.addEventListener('click', toggleFullBrainView);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') {
+        toggleFullBrainView();
+      }
+    });
+
+    // Dissection Explosion Slider & Layer Toggles
+    const explodeSlider = document.getElementById('explode-slider');
+    const explodeVal = document.getElementById('explode-val');
+    if (explodeSlider) {
+      explodeSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.explodeFactor = val / 100;
+        if (explodeVal) explodeVal.textContent = `${val}%`;
+      });
+    }
+
+    function setLayerButtonState(btn, active) {
+      if (!btn) return;
+      btn.className = active
+        ? 'py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#151413] text-white transition cursor-pointer'
+        : 'py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#151413]/8 text-[#5C5852] transition cursor-pointer';
+    }
+
+    const toggleCortexBtn = document.getElementById('toggle-cortex');
+    if (toggleCortexBtn) {
+      toggleCortexBtn.addEventListener('click', () => {
+        state.showCortex = !state.showCortex;
+        Object.values(organGroups).forEach((grp) => {
+          grp.visible = state.showCortex;
+        });
+        setLayerButtonState(toggleCortexBtn, state.showCortex);
+      });
+    }
+
+    const toggleVasculatureBtn = document.getElementById('toggle-vasculature');
+    if (toggleVasculatureBtn) {
+      toggleVasculatureBtn.addEventListener('click', () => {
+        state.showVasculature = !state.showVasculature;
+        vasculatureGroup.visible = state.showVasculature;
+        setLayerButtonState(toggleVasculatureBtn, state.showVasculature);
+      });
+    }
+
+    const toggleTractsBtn = document.getElementById('toggle-tracts');
+    if (toggleTractsBtn) {
+      toggleTractsBtn.addEventListener('click', () => {
+        state.showTracts = !state.showTracts;
+        tractsGroup.visible = state.showTracts;
+        setLayerButtonState(toggleTractsBtn, state.showTracts);
+      });
+    }
+
+    // 47-Second Trap Interruption & Recovery Controls
+    function syncInterruptionUI() {
+      const dlpfcEl = document.getElementById('stat-dlpfc');
+      const amygEl = document.getElementById('stat-amygdala');
+      const badgeEl = document.getElementById('live-mode-badge');
+      const hemoEl = document.getElementById('hemo-rate-val');
+
+      if (state.isInterrupted) {
+        if (dlpfcEl) {
+          dlpfcEl.textContent = '34%';
+          dlpfcEl.className = 'text-sm font-semibold font-mono-tech text-[#D9381E] mt-0.5';
+        }
+        if (amygEl) {
+          amygEl.textContent = '94%';
+          amygEl.className = 'text-sm font-semibold font-mono-tech text-[#D9381E] mt-0.5';
+        }
+        if (badgeEl) {
+          badgeEl.textContent = 'INTERRUPTED';
+          badgeEl.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-[#D9381E]/15 text-[#D9381E]';
+        }
+        if (hemoEl) hemoEl.textContent = '1.65×';
+      } else {
+        if (dlpfcEl) {
+          dlpfcEl.textContent = '92%';
+          dlpfcEl.className = 'text-sm font-semibold font-mono-tech text-[#2563EB] mt-0.5';
+        }
+        if (amygEl) {
+          amygEl.textContent = '18%';
+          amygEl.className = 'text-sm font-semibold font-mono-tech text-[#151413] mt-0.5';
+        }
+        if (badgeEl) {
+          badgeEl.textContent = 'COHERENT';
+          badgeEl.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-[#2563EB]/12 text-[#2563EB]';
+        }
+        if (hemoEl) hemoEl.textContent = '1.00×';
+      }
+    }
+
+    const btnTriggerInterrupt = document.getElementById('btn-trigger-interruption');
+    if (btnTriggerInterrupt) {
+      btnTriggerInterrupt.addEventListener('click', () => {
+        state.isInterrupted = true;
+        state.trapTimer = 47.0;
+        syncInterruptionUI();
+        showToast('Task Interrupted — Amygdala salience flare & 47s trap engaged');
+      });
+    }
+
+    const btnResetFocus = document.getElementById('btn-reset-focus');
+    if (btnResetFocus) {
+      btnResetFocus.addEventListener('click', () => {
+        state.isInterrupted = false;
+        state.trapTimer = 47.0;
+        syncInterruptionUI();
+        showToast('Coherent task flow restored');
+      });
+    }
+
+    // Schumann & Geomagnetic Kp Sliders
+    const schumannSlider = document.getElementById('schumann-slider');
+    const schumannVal = document.getElementById('schumann-val');
+    if (schumannSlider) {
+      schumannSlider.addEventListener('input', (e) => {
+        state.schumannHz = Number(e.target.value);
+        if (schumannVal) schumannVal.textContent = `${state.schumannHz.toFixed(2)} Hz`;
+      });
+    }
+
+    const kpSlider = document.getElementById('kp-slider');
+    const kpVal = document.getElementById('kp-val');
+    if (kpSlider) {
+      kpSlider.addEventListener('input', (e) => {
+        state.kpIndex = Number(e.target.value);
+        if (kpVal) kpVal.textContent = `Kp ${state.kpIndex.toFixed(1)}`;
+      });
+    }
+
+    // NeuroSonics Acoustic Drive & Cavitation Burst
+    const acousticSlider = document.getElementById('acoustic-slider');
+    const acousticVal = document.getElementById('acoustic-mhz-val');
+    if (acousticSlider) {
+      acousticSlider.addEventListener('input', (e) => {
+        state.acousticMhz = Number(e.target.value);
+        if (acousticVal) acousticVal.textContent = `${state.acousticMhz.toFixed(2)} MHz`;
+      });
+    }
+
+    const btnCavitationBurst = document.getElementById('btn-cavitation-burst');
+    if (btnCavitationBurst) {
+      btnCavitationBurst.addEventListener('click', () => {
+        state.cavitationEnergy = 1.0;
+        showToast(`Sonoluminescent cavitation burst at ${state.acousticMhz.toFixed(2)} MHz`);
+      });
+    }
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // -------------------------------------------------------------------------
+    // 11. REAL-TIME ANIMATION LOOP
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      // Update 47s Trap & Recovery Debt Telemetry
+      const trapTimerEl = document.getElementById('trap-timer-val');
+      const debtEl = document.getElementById('stat-debt');
+      if (state.isInterrupted) {
+        state.trapTimer = Math.max(0, state.trapTimer - dt);
+        state.recoverySeconds = Math.max(0, state.recoverySeconds - dt * 0.25);
+      }
+      if (trapTimerEl) trapTimerEl.textContent = `${state.trapTimer.toFixed(1)}s`;
+      if (debtEl) {
+        const mins = Math.floor(state.recoverySeconds / 60);
+        const secs = Math.floor(state.recoverySeconds % 60);
+        debtEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      // Smooth Camera & LookAt Interpolation
+      camera.position.lerp(targetCamPos, 0.055);
+      currentLookAt.lerp(targetLookAt, 0.055);
+      camera.lookAt(currentLookAt);
+
+      // Gentle Specimen Rotation when not dragging
+      if (!isDragging && state.activeChapter !== 3) {
+        specimenRoot.rotation.y += rotVel.y;
+        specimenRoot.rotation.x += rotVel.x;
+        rotVel.x *= 0.96;
+        rotVel.y = rotVel.y * 0.985 + 0.0012 * 0.015;
+      }
+
+      // Anatomical Dissection Explosion & Organ Highlighting
+      interactiveOrgans.forEach((mesh) => {
+        const ud = mesh.userData;
+        const targetPos = ud.basePos.clone().addScaledVector(ud.explodeDir, state.explodeFactor * 0.65);
+        mesh.position.lerp(targetPos, 0.12);
+
+        const isSelected = ud.isUnifiedCerebrum
+          ? ['frontal', 'parietal', 'temporal', 'occipital'].includes(state.selectedOrgan)
+          : ud.organKey === state.selectedOrgan;
+        if (mesh.material && mesh.material.emissive) {
+          const targetEmissive = isSelected ? 0.14 : 0.0;
+          mesh.material.emissiveIntensity += (targetEmissive - mesh.material.emissiveIntensity) * 0.12;
+        }
+      });
+
+      // Amygdala Salience Flare during Interruption
+      amygdalaMeshes.forEach((amyg) => {
+        const pulse = 0.5 + 0.5 * Math.sin(elapsed * 12.0);
+        const targetInt = state.isInterrupted ? 0.85 + pulse * 0.55 : 0.28 + pulse * 0.08;
+        amyg.material.emissiveIntensity += (targetInt - amyg.material.emissiveIntensity) * 0.15;
+        const sc = state.isInterrupted ? 1.15 + pulse * 0.18 : 1.0;
+        amyg.scale.set(0.9 * sc, 0.85 * sc, 1.25 * sc);
+      });
+
+      // Chapter 04 Microtubule Zoom Transition & Cavitation Dynamics
+      const isMicroChapter = state.activeChapter === 3;
+      const targetBrainScale = isMicroChapter ? 0.001 : 1.0;
+      brainGroup.scale.lerp(new THREE.Vector3(targetBrainScale, targetBrainScale, targetBrainScale), 0.08);
+      if (brainGroup.scale.x < 0.02) {
+        brainGroup.visible = false;
+      } else {
+        brainGroup.visible = true;
+      }
+
+      const targetMtScale = isMicroChapter ? 1.0 : 0.001;
+      microtubuleGroup.visible = isMicroChapter || microtubuleGroup.scale.x > 0.02;
+      microtubuleGroup.scale.lerp(new THREE.Vector3(targetMtScale, targetMtScale, targetMtScale), 0.08);
+      microtubuleGroup.rotation.y += dt * (0.35 + state.acousticMhz * 0.25);
+
+      // Tubulin Dimer Acoustic Oscillation
+      const waveFreq = elapsed * (6.0 + state.acousticMhz * 5.5);
+      const waveAmp = 0.022 + (state.acousticMhz / 3.5) * 0.035;
+      tubulinDimers.forEach((dimer, idx) => {
+        const { baseRadius, angle, baseY } = dimer.userData;
+        const radialWave = Math.sin(waveFreq + baseY * 6.5 + idx * 0.22) * waveAmp;
+        const rNow = baseRadius + radialWave;
+        dimer.position.x = Math.cos(angle) * rNow;
+        dimer.position.z = Math.sin(angle) * rNow;
+      });
+
+      // Acoustic Pressure Wave Rings
+      acousticWaveRings.forEach((wObj) => {
+        const ringCycle = ((elapsed * (0.7 + state.acousticMhz * 0.45) + wObj.idx * 0.2) % 1.0);
+        wObj.mesh.position.y = (ringCycle - 0.5) * 2.8;
+        const s = 0.85 + ringCycle * 0.45;
+        wObj.mesh.scale.setScalar(s);
+        wObj.mesh.material.opacity = (1.0 - ringCycle) * 0.28;
+      });
+
+      // Sonoluminescent Cavitation Core & Radiating Photons
+      state.cavitationEnergy = Math.max(0, state.cavitationEnergy - dt * 0.85);
+      const bubblePulse = 0.85 + 0.22 * Math.sin(elapsed * 16.0) + state.cavitationEnergy * 1.4;
+      cavitationCore.scale.setScalar(bubblePulse);
+      cavitationCoreMat.opacity = 0.28 + state.cavitationEnergy * 0.65;
+      cavitationGlowLight.intensity = state.cavitationEnergy * 5.5;
+
+      photonMat.opacity = Math.min(1.0, state.cavitationEnergy * 1.25);
+      sonoluminescentPhotons.forEach((ph) => {
+        const dist = state.cavitationEnergy > 0.01
+          ? (1.0 - state.cavitationEnergy) * 1.85 * ph.speed
+          : 0.0;
+        ph.mesh.position.copy(ph.dir).multiplyScalar(dist);
+      });
+
+      // Pulsatile Arterial & Pial Blood Flow Packets with Oxygenation / Hyperemia Color Shift
+      const cardiacPulse = 1.0 + Math.pow(Math.sin(elapsed * 3.8), 4) * 0.58;
+      const arterialBright = new THREE.Color(0xFF3B24);
+      const capillaryRose = new THREE.Color(0xF05A4B);
+      const hijackSurge = new THREE.Color(0xFF1E00);
+
+      bloodParticles.forEach((bp) => {
+        const flowMultiplier = state.isInterrupted ? 1.65 : 1.0;
+        bp.t = (bp.t + dt * bp.speed * flowMultiplier * cardiacPulse) % 1.0;
+        const pt = vesselCurves[bp.curveIndex].getPointAt(bp.t);
+        bp.mesh.position.copy(pt);
+        const bolusScale = 0.72 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 9.0 + bp.phaseOffset), 2) * cardiacPulse;
+        bp.mesh.scale.setScalar(bolusScale);
+
+        if (state.isInterrupted) {
+          bp.mat.color.copy(hijackSurge);
+        } else {
+          bp.mat.color.lerpColors(arterialBright, capillaryRose, bp.t);
+        }
+      });
+
+      // Synaptic Action Potential Pulses & Pyramidal Neuron Soma Firing
+      pulseMat.color.setHex(state.isInterrupted ? 0xF97316 : 0x38BDF8);
+      synapticPulses.forEach((sp) => {
+        const jitter = state.isInterrupted ? Math.sin(elapsed * 28 + sp.t * 24) * 0.045 : 0;
+        sp.t = (sp.t + dt * sp.speed * (state.isInterrupted ? 0.5 : 1.18)) % 1.0;
+        const pt = tractCurves[sp.curveIndex].getPointAt(sp.t);
+        sp.mesh.position.set(pt.x + jitter, pt.y + jitter, pt.z);
+      });
+
+      neuronHubs.forEach((nh, idx) => {
+        const fireWave = 0.5 + 0.5 * Math.sin(elapsed * (state.isInterrupted ? 14.0 : 5.5) + idx * 1.1);
+        const sScale = 0.92 + fireWave * 0.24;
+        nh.soma.scale.setScalar(sScale);
+      });
+
+      // Earth Electrodynamic Schumann Resonance Field Rings
+      const showField = state.activeChapter === 2 || state.kpIndex >= 4;
+      fieldRings.forEach((ring, idx) => {
+        const targetOpacity = showField ? (0.18 + (state.kpIndex / 9) * 0.32) : 0.03;
+        ring.material.opacity += (targetOpacity - ring.material.opacity) * 0.08;
+        ring.rotation.z = elapsed * (0.12 + state.schumannHz * 0.012) * (idx % 2 === 0 ? 1 : -1);
+        const waveScale = 1.0 + Math.sin(elapsed * (state.schumannHz * 0.45) + idx) * 0.025;
+        ring.scale.setScalar(waveScale);
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
